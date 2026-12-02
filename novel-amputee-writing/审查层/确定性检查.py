@@ -3,7 +3,8 @@
 
 读取 审查层/确定性检查清单.md：
 - 规则表（L 编号）：逐条扫描正文并列出候选命中，不替代语义审查。
-- 跨章统计表（T 编号）：`--cross` 模式下输出类别趋势与复读片段候选。
+- 跨章统计表（T 编号）：`--cross` 模式输出类别趋势、相邻两章与三章以上复读候选。
+- 路径参数可含 `*`、`?`、`[]` 通配符；引号包裹的模式由脚本展开并去重。
 
 用法：
   python 审查层/确定性检查.py <正文文件|-> [更多文件]   单文件候选检查（- 表示标准输入）
@@ -11,7 +12,9 @@
 退出码：单文件模式 0 无「高」级命中，1 存在「高」级命中，2 用法或读取错误；跨章模式恒为 0。
 本脚本只读，不改写任何文件。机检通过不代表正文合格。
 """
+import glob
 import io
+import os
 import re
 import sys
 from pathlib import Path
@@ -28,8 +31,11 @@ QUOTES = re.compile(r"「[^」]*」|『[^』]*』|“[^”]*”|‘[^’]*’")
 NARR_ONLY = {"L01", "L02", "L03", "L14"}
 WINDOW = 8
 SHINGLE = 12
+OVERLAP_MIN = SHINGLE // 2
 REPEAT_FILES = 3
 TOP_REPEATS = 10
+ADJACENT_PER_PAIR = 3
+ADJACENT_TOP_REPEATS = 10
 
 
 def _cells(line):
@@ -96,7 +102,7 @@ def _plain(text):
 
 
 def _overlap(a, b):
-    for s in range(1, SHINGLE):
+    for s in range(1, SHINGLE - OVERLAP_MIN + 1):
         if a[s:] == b[:SHINGLE - s] or b[s:] == a[:SHINGLE - s]:
             return True
     return False
@@ -105,6 +111,26 @@ def _overlap(a, b):
 def _chapter_key(path):
     parts = re.split(r"(\d+)", path.name)
     return tuple((0, int(part)) if part.isdigit() else (1, part) for part in parts)
+
+
+def _expand_paths(args):
+    paths = []
+    seen = set()
+    for arg in args:
+        if glob.has_magic(arg):
+            matches = [Path(p) for p in glob.glob(arg)]
+            if not matches:
+                raise OSError(f"路径模式没有匹配文件：{arg}")
+        else:
+            matches = [Path(arg)]
+        for path in sorted(matches, key=_chapter_key):
+            if str(path) != "-" and not path.is_file():
+                raise OSError(f"文件不存在或不是普通文件：{path}")
+            key = os.path.normcase(str(path.resolve()))
+            if key not in seen:
+                seen.add(key)
+                paths.append(path)
+    return paths
 
 
 def cross(paths, cats):
@@ -134,9 +160,11 @@ def cross(paths, cats):
         covered = {cid for cid, _, _ in cats if any(h[cid] for h in per_file)}
         print(f"  全部章节覆盖：{len(covered)} 类（不足 {WINDOW} 章，窗口统计跳过）")
     seen = {}
+    gram_sets = []
     for name, text in zip(names, texts):
         plain = _plain(text)
         grams = {plain[i:i + SHINGLE] for i in range(len(plain) - SHINGLE + 1)}
+        gram_sets.append(grams)
         for g in grams:
             seen.setdefault(g, set()).add(name)
     repeats = [(g, sorted(fs)) for g, fs in seen.items() if len(fs) >= REPEAT_FILES]
@@ -153,6 +181,33 @@ def cross(paths, cats):
         print("    无")
     for g, fs in kept:
         print(f"    「{g}」 出现于 {len(fs)} 章：{', '.join(fs)}")
+
+    high_frequency = {g for g, _ in repeats}
+    adjacent = []
+    adjacent_omitted = False
+    for i in range(len(paths) - 1):
+        candidates = sorted((gram_sets[i] & gram_sets[i + 1]) - high_frequency)
+        pair_kept = []
+        for g in candidates:
+            if any(_overlap(g, k) for k in pair_kept):
+                continue
+            pair_kept.append(g)
+            if len(pair_kept) >= ADJACENT_PER_PAIR:
+                break
+        if len(pair_kept) < len(candidates):
+            adjacent_omitted = True
+        for g in pair_kept:
+            if len(adjacent) < ADJACENT_TOP_REPEATS:
+                adjacent.append((g, names[i], names[i + 1]))
+            else:
+                adjacent_omitted = True
+    print(f"  相邻两章重复的 {SHINGLE} 字片段（仅供回读，每对最多 {ADJACENT_PER_PAIR} 条、共 {ADJACENT_TOP_REPEATS} 条）：")
+    if not adjacent:
+        print("    无")
+    for g, left, right in adjacent:
+        print(f"    「{g}」 出现于相邻章：{left} ↔ {right}")
+    if adjacent_omitted:
+        print("    另有相邻候选未展开；命中须回读并列原文，不自动判错")
     return 0
 
 
@@ -164,15 +219,15 @@ def main():
         return 2
     try:
         if args[0] == "--cross":
-            paths = [Path(a) for a in args[1:]]
+            paths = _expand_paths(args[1:])
             if not paths:
                 print("--cross 需要至少一个正文文件")
                 return 2
             return cross(paths, load_categories())
         rules = load_rules()
         high = 0
-        for arg in args:
-            high += scan(Path(arg), rules)
+        for path in _expand_paths(args):
+            high += scan(path, rules)
         return 1 if high else 0
     except (OSError, UnicodeError, re.error) as exc:
         print(f"读取或规则错误：{exc}", file=sys.stderr)
