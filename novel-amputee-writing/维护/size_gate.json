@@ -1,5 +1,5 @@
 {
-  "skill_md_max": 25600,
+  "skill_md_max": 27648,
   "default_file_max": 56320,
   "dir_caps": {
     "基础层": 65536,
