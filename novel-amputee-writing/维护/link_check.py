@@ -8,6 +8,7 @@
 校验内容：
 - 反引号内的库内文件引用：文件是否存在；
 - 带锚点的引用：目标文件内是否存在以锚点开头的标题（支持 `3.7`、`六`、`〇`、`K06` 等形式）；
+- 库内 `.py` 脚本引用：文件是否存在（脚本路径改名后靠这一条兜住）；
 - 反引号内单独出现的 `#x` 节号（裸节号）：给出警告，要求改写为全路径。
 
 退出码：0 = 无断链；1 = 存在断链。警告不影响退出码。
@@ -19,6 +20,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 REF = re.compile(r'`([^`\n]*?\.md)(?:#([^`\n]+))?`')
+PYREF = re.compile(r'(?:基础层|写作层|题材层|成人内容|审查层|协作代理|模板层|维护)/[^`\s"\'<>{}*]+\.py')
 BARE = re.compile(r'`#([0-9]+(?:\.[0-9]+)?|[一二三四五六七八九十〇]+)`')
 HEAD = re.compile(r'#{1,6}\s*(.*)$')
 LIB_PREFIXES = ('基础层/', '写作层/', '题材层/', '成人内容/', '审查层/', '协作代理/', '模板层/', '维护/')
@@ -43,6 +45,7 @@ def main():
     problems = []
     warnings = []
     checked = 0
+    checked_py = 0
     for f in sorted(ROOT.rglob('*.md')):
         rel = f.relative_to(ROOT).as_posix()
         if '__pycache__' in rel or rel in HISTORY:
@@ -52,6 +55,11 @@ def main():
         except UnicodeError as e:
             problems.append(f'{rel}: 非 UTF-8（{e}）')
             continue
+        for m in PYREF.finditer(text):
+            target = m.group(0)
+            checked_py += 1
+            if not (ROOT / target).exists():
+                problems.append(f'{rel}: 断链 `{target}`（文件不存在）')
         for m in REF.finditer(text):
             target, anchor = m.group(1).strip(), (m.group(2) or '').strip()
             if target.startswith(('http://', 'https://')) or not is_library_ref(target):
@@ -74,7 +82,7 @@ def main():
         for m in BARE.finditer(text):
             warnings.append(f'{rel}: 裸节号 `#{m.group(1)}`（应写全路径）')
 
-    print(f'== 引用校验：{checked} 条文件引用')
+    print(f'== 引用校验：{checked} 条文件引用，{checked_py} 条脚本引用')
     if problems:
         for p in problems:
             print(f'FAIL {p}')
