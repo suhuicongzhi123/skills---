@@ -15,6 +15,8 @@
 - 未加反引号的序号引用（如「第 10 问」）：核对同一行反引号引用所指的 `〇` 节是否真有这么多问；
 - 语义错锚：按下方 SEMANTIC 表断言「同一规则只能指向唯一节」——
   源节必须真的含有该规则关键词，且任何行不得把该规则指向表内列出的错误锚点。
+- 类型→生成向锚点表：`协作代理/规划员.md` 与 `模板层/章纲模板.md` 的路径表必须一致，`SKILL.md` 的散文式节号必须与之一致。
+- 围栏告警：锚点只命中代码围栏内的标题时给警告（不判失败），供人工复核。
 
 退出码：0 = 无断链；1 = 存在断链或断言失败。警告不影响退出码。
 """
@@ -115,6 +117,47 @@ def headings(path):
     return [m.group(1).strip() for m in (HEAD.match(l) for l in lines) if m]
 
 
+def headings_fenced(path):
+    """返回 [(标题, 是否位于代码围栏内)]，用于识别只命中围栏内标题的锚点。"""
+    lines = read_lines(path)
+    if lines is None:
+        return None
+    out = []
+    in_fence = False
+    for l in lines:
+        if l.lstrip().startswith('```'):
+            in_fence = not in_fence
+            continue
+        m = HEAD.match(l)
+        if m:
+            out.append((m.group(1).strip(), in_fence))
+    return out
+
+
+TYPE_ANCHOR_REF = re.compile(r'`(基础层/类型-[^`\n#]+\.md)#([^`\n]+)`')
+TYPE_ANCHOR_SYNC = ('协作代理/规划员.md', '模板层/章纲模板.md')
+SKILL_TYPE_TOKENS = ('膝上／膝下／肩离断十三节', '肘腕十四节', '双侧叠加十节', '髋离断十二＋十三节')
+
+
+def check_type_anchor_sync():
+    """类型→生成向锚点表：两处路径表必须一致，SKILL.md 的散文式节号必须与之一致。
+
+    副本为省上下文而保留（不必先开文件读目录块），靠本断言防漂移。
+    """
+    sets = {}
+    for rel in TYPE_ANCHOR_SYNC:
+        text = io.open(ROOT / rel, encoding='utf-8').read()
+        sets[rel] = tuple(sorted(set(TYPE_ANCHOR_REF.findall(text))))
+    base = sets[TYPE_ANCHOR_SYNC[0]]
+    errs = [f'类型→生成向锚点表不同步：{rel} 与 {TYPE_ANCHOR_SYNC[0]} 不一致（{sets[rel]}）'
+            for rel in TYPE_ANCHOR_SYNC[1:] if sets[rel] != base]
+    skill = io.open(ROOT / 'SKILL.md', encoding='utf-8').read()
+    missing = [t for t in SKILL_TYPE_TOKENS if t not in skill]
+    if missing:
+        errs.append(f'SKILL.md 的生成向节号表述与两处路径表不一致，缺：{missing}')
+    return errs
+
+
 def section_lines(path, anchor):
     """返回锚点所在小节的全部行（到同级或更高级标题为止）；锚点为 None 时返回整文件。"""
     lines = read_lines(path)
@@ -175,11 +218,15 @@ def main():
                 problems.append(f'{rel}: 断链 `{target}#{anchor}`（文件不存在）')
                 continue
             if anchor:
-                ths = headings(tp)
+                ths = headings_fenced(tp)
                 if ths is None:
                     problems.append(f'{rel}: 无法读取目标 `{target}`')
-                elif not any(h.startswith(anchor) for h in ths):
-                    problems.append(f'{rel}: 断锚 `{target}#{anchor}`（目标无对应标题）')
+                else:
+                    hit = next((t for t, _ in ths if t.startswith(anchor)), None)
+                    if hit is None:
+                        problems.append(f'{rel}: 断锚 `{target}#{anchor}`（目标无对应标题）')
+                    elif next(f for t, f in ths if t.startswith(anchor)):
+                        warnings.append(f'{rel}: 锚点 `{target}#{anchor}` 仅命中代码围栏内的标题（人工复核）')
         if rel in HISTORY or rel.startswith('维护/'):
             continue  # 维护文档允许在回归行中续写节号
         for m in BARE.finditer(text):
@@ -248,6 +295,8 @@ def main():
                             f"语义错锚候选 {rel}:{i}：规则「{a['rule']}」附近指向 `{t}#{an}`，"
                             f"单一来源应为 `{src_file}#{src_anchor}`（人工复核）"
                         )
+
+    problems.extend(check_type_anchor_sync())
 
     print(f'== 引用校验：{checked} 条文件引用，{checked_py} 条脚本引用')
     print(f'== 文内节号：未加反引号 {inline_ok} 条可解析；序号引用 {ordinal_ok} 条可解析')
