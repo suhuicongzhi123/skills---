@@ -10,6 +10,7 @@
   python 审查层/确定性检查.py <正文文件|-> [更多文件]   单文件候选检查（- 表示标准输入）
   python 审查层/确定性检查.py --cross <正文文件>...       跨章统计（按章号自然排序）
 退出码：单文件模式 0 无「高」级命中，1 存在「高」级命中，2 用法或读取错误；跨章模式恒为 0。
+当前规则表不默认产生「高」级命中（见清单第三节），因此单文件模式实际返回 0 或 2；保留 1 是为后续结构化事实规则预留。
 本脚本只读，不改写任何文件。机检通过不代表正文合格。
 """
 import glob
@@ -181,6 +182,8 @@ def cross(paths, cats):
         print("    无")
     for g, fs in kept:
         print(f"    「{g}」 出现于 {len(fs)} 章：{', '.join(fs)}")
+    if len(repeats) > TOP_REPEATS:
+        print("    另有跨章重复候选未展开；命中须回读并列原文，不自动判错")
 
     high_frequency = {g for g, _ in repeats}
     adjacent = []
@@ -222,6 +225,9 @@ def main():
             paths = _expand_paths(args[1:])
             if not paths:
                 print("--cross 需要至少一个正文文件")
+                return 2
+            if any(str(p) == "-" for p in paths):
+                print("--cross 不支持标准输入（-），请给出正文文件路径", file=sys.stderr)
                 return 2
             return cross(paths, load_categories())
         rules = load_rules()
