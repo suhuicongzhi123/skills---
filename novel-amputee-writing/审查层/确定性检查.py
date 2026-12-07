@@ -1,243 +1,286 @@
+#!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""确定性检查执行器。
+"""小说正文确定性检查脚本（v30.0.0）。
 
-读取 审查层/确定性检查清单.md：
-- 规则表（L 编号）：逐条扫描正文并列出候选命中，不替代语义审查。
-- 跨章统计表（T 编号）：`--cross` 模式输出类别趋势、相邻两章与三章以上复读候选。
-- 路径参数可含 `*`、`?`、`[]` 通配符；引号包裹的模式由脚本展开并去重。
+定位：
+  高信噪比、零外部依赖的审校辅助扫描器，用于快速抓取元语言照搬、
+  正文科普、无拐空窗误用双腿动词、轮椅边界及题材/类型硬穿帮。
+  所有命中均为“候选线索”，最终由审校人员结合语境裁定。
 
 用法：
-  python 审查层/确定性检查.py <正文文件|-> [更多文件]   单文件候选检查（- 表示标准输入）
-  python 审查层/确定性检查.py --cross <正文文件>...       跨章统计（按章号自然排序）
-退出码：单文件模式 0 无「高」级命中，1 存在「高」级命中，2 用法或读取错误；跨章模式恒为 0。
-当前规则表不默认产生「高」级命中（见清单第三节），因此单文件模式实际返回 0 或 2；保留 1 是为后续结构化事实规则预留。
-本脚本只读，不改写任何文件。机检通过不代表正文合格。
+  单章检查：
+    python 审查层/确定性检查.py 章节.md [--no-wheelchair] [--hip] [--shoulder] [--ancient] [--a-grade]
+  跨章重复统计：
+    python 审查层/确定性检查.py --cross 目录或文件1 [文件2 ...]
+
+退出码：
+  0 = 无 HIGH 级候选命中
+  2 = 存在 HIGH 级候选命中（需人工核实/返修）
+  1 = 参数或文件读取错误
 """
-import glob
+import argparse
 import io
-import os
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
-sys.stdin = io.TextIOWrapper(sys.stdin.buffer, encoding="utf-8")
-sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
-sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding="utf-8")
 
-RULES_FILE = Path(__file__).resolve().parent / "确定性检查清单.md"
-ROW = re.compile(r"^\|\s*L\d+\s*\|")
-CAT_ROW = re.compile(r"^\|\s*T\d+\s*\|")
-SPLIT = re.compile(r"(?<!\\)\|")
-QUOTES = re.compile(r"「[^」]*」|『[^』]*』|“[^”]*”|‘[^’]*’")
-NARR_ONLY = {"L01", "L02", "L03", "L14"}
-WINDOW = 8
-SHINGLE = 12
-OVERLAP_MIN = SHINGLE // 2
-REPEAT_FILES = 3
-TOP_REPEATS = 10
-ADJACENT_PER_PAIR = 3
-ADJACENT_TOP_REPEATS = 10
+# 通用单章规则：(编号, 级别, 说明, 编译后正则, 所需开关或 None)
+RULES = [
+    (
+        "C01",
+        "HIGH",
+        "元语言「腾手」照搬（正文改用伸手、抬手、并拐推门等自然动词）",
+        re.compile(r"腾出?(?:一?只|另?一只|左|右)?手|腾手"),
+        None,
+    ),
+    (
+        "C02",
+        "HIGH",
+        "行动蓝图套话照搬（按人物语气重写为鲜活中文）",
+        re.compile(
+            r"一下一下跳(?:过去|回|到|着|了)|"
+            r"脚掌(?:和|与)脚后?跟交替挪|"
+            r"撑起与落下的一下|"
+            r"人被送起来再落下|"
+            r"手推一轮|肩背吃上|"
+            r"蹬地[、，]腾空[、，]落地"
+        ),
+        None,
+    ),
+    (
+        "C03",
+        "HIGH",
+        "幕后技能库/流程黑话泄漏正文",
+        re.compile(
+            r"工程核对|正文露出|感官卡|窗口指纹|三维硬隔离|"
+            r"受限看点|情绪收益|叙事基准|虚构豁免|代偿事件|因果四拍"
+        ),
+        None,
+    ),
+    (
+        "C04",
+        "HIGH",
+        "正文科普、熟练度背书、选择理由说明书或合规声明",
+        re.compile(
+            r"臂丛神经|承重原理|代偿机制|熟练度背书|"
+            r"按规定.{0,8}轮椅|非医学专业|未经医学核实|"
+            r"权衡了?.{0,10}(?:时间成本|拿拐|成本).{0,8}(?:决定|选择)"
+        ),
+        None,
+    ),
+    (
+        "C05",
+        "HIGH",
+        "轮椅边界预警（已开启 --no-wheelchair，核实是否误给完整健腿角色配用）",
+        re.compile(r"轮椅"),
+        "no_wheelchair",
+    ),
+    (
+        "C06",
+        "HIGH",
+        "无拐/卸具空窗期疑似误用双腿交替动词（核实动作发出者是否为单腿主角）",
+        re.compile(
+            r"(?:(?:把|将)?双?拐(?:杖)?(?:靠|放|搁|立|扔|丢|落)|没拿拐|未拿拐|没拄拐|"
+            r"卸(?:下|掉|了)假肢|没穿假肢|光着?脚|赤着?脚|去(?:门边|墙边|玄关)?(?:拿|取)拐)"
+            r"[^。！？\n]{0,22}"
+            r"(?:走过去|走回|走到|走进|走出|走来|走了过去|走了两步|迈步|迈出脚步|大步走|踱步)"
+        ),
+        None,
+    ),
+    (
+        "C07",
+        "MEDIUM",
+        "拐杖动作力学候选（核实是否起身前夹腋、悬空勾重/易洒物或装酷叩台面点人）",
+        re.compile(
+            r"(?:先.{0,6}夹(?:紧|稳|好).{0,6}腋.{0,10}(?:站起|起身|撑起|蹬直))|"
+            r"(?:用?拐.{0,8}(?:勾|钩|挑).{0,8}(?:杯把|热杯|水杯|汤碗|包带|瓶口|抽屉环))|"
+            r"(?:用?拐.{0,6}(?:叩|敲击?).{0,6}(?:台面|桌面)|用?拐.{0,6}打拍子|用?拐.{0,6}(?:点|指)着.{0,4}(?:他|她|人|胸口|鼻子))"
+        ),
+        None,
+    ),
+    (
+        "C08",
+        "HIGH",
+        "髋离断解剖边界预警（已开启 --hip，核实是否误写患侧股骨动作/吊袜带/坐骨悬空）",
+        re.compile(
+            r"(?:(?:患侧|残侧|空侧|缺失侧).{0,10}(?:抬腿|夹住|顶起裤管|吊袜带))|"
+            r"(?:坐骨.{0,8}悬空|一晚上悬着)"
+        ),
+        "hip",
+    ),
+    (
+        "C09",
+        "HIGH",
+        "肩离断解剖边界预警（已开启 --shoulder，核实是否误写空肩侧夹物或肘弯挂包）",
+        re.compile(
+            r"(?:(?:患侧|残侧|空肩|断臂|残臂).{0,8}(?:夹住|肘弯|抵住门|夹着(?:书|包|文件)))"
+        ),
+        "shoulder",
+    ),
+    (
+        "C10",
+        "MEDIUM",
+        "「残端/软肉一绷一松」机械打卡候选（无直接触碰/磕碰/卸具温差时删去）",
+        re.compile(
+            r"(?:软肉|残端|残肢|腰胯那侧).{0,10}(?:一绷|绷紧|绷住).{0,12}(?:松开|放松|松下来)"
+        ),
+        None,
+    ),
+    (
+        "C11",
+        "INFO",
+        "高频 AI 翻译腔或套话候选（可顺手改为具体感官与动作）",
+        re.compile(
+            r"难以言喻的复杂|不易察觉的|空气仿佛凝固|温润的?包浆|岁月可亲"
+        ),
+        None,
+    ),
+    (
+        "C12",
+        "HIGH",
+        "古装时代词穿帮（已开启 --ancient，替换为时代本色词）",
+        re.compile(
+            r"硅胶|碳纤维?|魔术贴|铝合金|钛合金|微处理器|接受腔|无障碍(?:通道|坡道|卫生间)"
+        ),
+        "ancient",
+    ),
+    (
+        "C13",
+        "HIGH",
+        "A 档全年龄尺度预警（已开启 --a-grade，核实是否越界）",
+        re.compile(r"阴蒂|阴道|龟头|阴茎|射精|高潮喷|抽插|肉棒|花穴"),
+        "a_grade",
+    ),
+]
 
 
-def _cells(line):
-    return [c.strip() for c in SPLIT.split(line.strip())[1:-1]]
-
-
-def load_rules():
-    rules = []
-    for line in RULES_FILE.read_text(encoding="utf-8").splitlines():
-        if not ROW.match(line):
+def scan_file(path: Path, flags: dict) -> list:
+    """扫描单个文件，返回命中列表 [(rule_id, level, line_no, snippet, desc)]。"""
+    text = io.open(path, encoding="utf-8").read()
+    lines = text.splitlines()
+    hits = []
+    for line_no, line in enumerate(lines, 1):
+        stripped = line.strip()
+        if not stripped:
             continue
-        cells = _cells(line)
-        if len(cells) < 5:
-            continue
-        rid, name, sev, pat = cells[0], cells[1], cells[2], cells[3].replace("\\|", "|")
-        rules.append((rid, name, sev, re.compile(pat)))
-    return rules
-
-
-def load_categories():
-    cats = []
-    for line in RULES_FILE.read_text(encoding="utf-8").splitlines():
-        if not CAT_ROW.match(line):
-            continue
-        cells = _cells(line)
-        if len(cells) < 4:
-            continue
-        cid, name, pat = cells[0], cells[1], cells[2].replace("\\|", "|")
-        cats.append((cid, name, re.compile(pat)))
-    return cats
-
-
-def scan(path, rules):
-    if str(path) == "-":
-        lines = sys.stdin.read().splitlines()
-        display_name = "<stdin>"
-    else:
-        lines = path.read_text(encoding="utf-8").splitlines()
-        display_name = str(path)
-    narr_lines = [QUOTES.sub(lambda m: " " * len(m.group(0)), ln) for ln in lines]
-    print(f"== {display_name}")
-    counts = {"高": 0, "中": 0, "信息": 0}
-    for rid, name, sev, rx in rules:
-        hits = []
-        target_lines = narr_lines if rid in NARR_ONLY else lines
-        for no, (text, orig) in enumerate(zip(target_lines, lines), 1):
-            for m in rx.finditer(text):
-                hits.append((no, m.group(0), orig.strip()[:60]))
-        if not hits:
-            continue
-        counts[sev] = counts.get(sev, 0) + len(hits)
-        if sev == "信息":
-            print(f"  [信息] {rid} {name}：{len(hits)} 处（人工复核）")
-            continue
-        print(f"  [{sev}] {rid} {name}：{len(hits)} 处")
-        for no, s, snippet in hits[:20]:
-            print(f"      第 {no} 行「{s}」 ｜ {snippet}")
-    print(f"  合计：高 {counts['高']}｜中 {counts['中']}｜信息 {counts['信息']}")
-    return counts["高"]
-
-
-def _plain(text):
-    return re.sub(r"[^\u4e00-\u9fffA-Za-z0-9]", "", text)
-
-
-def _overlap(a, b):
-    for s in range(1, SHINGLE - OVERLAP_MIN + 1):
-        if a[s:] == b[:SHINGLE - s] or b[s:] == a[:SHINGLE - s]:
-            return True
-    return False
-
-
-def _chapter_key(path):
-    parts = re.split(r"(\d+)", path.name)
-    return tuple((0, int(part)) if part.isdigit() else (1, part) for part in parts)
-
-
-def _expand_paths(args):
-    paths = []
-    seen = set()
-    for arg in args:
-        if glob.has_magic(arg):
-            matches = [Path(p) for p in glob.glob(arg)]
-            if not matches:
-                raise OSError(f"路径模式没有匹配文件：{arg}")
-        else:
-            matches = [Path(arg)]
-        for path in sorted(matches, key=_chapter_key):
-            if str(path) != "-" and not path.is_file():
-                raise OSError(f"文件不存在或不是普通文件：{path}")
-            key = os.path.normcase(str(path.resolve()))
-            if key not in seen:
-                seen.add(key)
-                paths.append(path)
-    return paths
-
-
-def cross(paths, cats):
-    paths = sorted(paths, key=_chapter_key)
-    texts = [p.read_text(encoding="utf-8") for p in paths]
-    names = [p.stem for p in paths]
-    per_file = []
-    for text in texts:
-        hit = {}
-        for cid, _, rx in cats:
-            hit[cid] = len(rx.findall(text))
-        per_file.append(hit)
-    print(f"== 跨章统计：{len(paths)} 章")
-    print("  单章类别密度（每千字命中数）：")
-    for name, text, hit in zip(names, texts, per_file):
-        kchars = max(len(_plain(text)) / 1000, 0.001)
-        parts = " ".join(f"{cid}:{hit[cid] / kchars:.1f}" for cid, _, _ in cats)
-        print(f"    {name}：{parts}")
-    if len(paths) >= WINDOW:
-        print(f"  {WINDOW} 章窗口类别覆盖（仅供观察，不作合格判定）：")
-        for start in range(len(paths) - WINDOW + 1):
-            covered = {cid for cid, _, _ in cats
-                       if any(per_file[i][cid] for i in range(start, start + WINDOW))}
-            note = "（仅作观察，不作合格判定）"
-            print(f"    第 {start + 1}–{start + WINDOW} 章：{len(covered)} 类{note}")
-    else:
-        covered = {cid for cid, _, _ in cats if any(h[cid] for h in per_file)}
-        print(f"  全部章节覆盖：{len(covered)} 类（不足 {WINDOW} 章，窗口统计跳过）")
-    seen = {}
-    gram_sets = []
-    for name, text in zip(names, texts):
-        plain = _plain(text)
-        grams = {plain[i:i + SHINGLE] for i in range(len(plain) - SHINGLE + 1)}
-        gram_sets.append(grams)
-        for g in grams:
-            seen.setdefault(g, set()).add(name)
-    repeats = [(g, sorted(fs)) for g, fs in seen.items() if len(fs) >= REPEAT_FILES]
-    repeats.sort(key=lambda x: (-len(x[1]), x[0]))
-    kept = []
-    for g, fs in repeats:
-        if any(_overlap(g, k) for k, _ in kept):
-            continue
-        kept.append((g, fs))
-        if len(kept) >= TOP_REPEATS:
-            break
-    print(f"  跨 {REPEAT_FILES} 章以上重复的 {SHINGLE} 字片段（句式复读候选，相邻重叠已合并，取前 {TOP_REPEATS}）：")
-    if not kept:
-        print("    无")
-    for g, fs in kept:
-        print(f"    「{g}」 出现于 {len(fs)} 章：{', '.join(fs)}")
-    if len(repeats) > TOP_REPEATS:
-        print("    另有跨章重复候选未展开；命中须回读并列原文，不自动判错")
-
-    high_frequency = {g for g, _ in repeats}
-    adjacent = []
-    adjacent_omitted = False
-    for i in range(len(paths) - 1):
-        candidates = sorted((gram_sets[i] & gram_sets[i + 1]) - high_frequency)
-        pair_kept = []
-        for g in candidates:
-            if any(_overlap(g, k) for k in pair_kept):
+        for rule_id, level, desc, pattern, req_flag in RULES:
+            if req_flag and not flags.get(req_flag, False):
                 continue
-            pair_kept.append(g)
-            if len(pair_kept) >= ADJACENT_PER_PAIR:
-                break
-        if len(pair_kept) < len(candidates):
-            adjacent_omitted = True
-        for g in pair_kept:
-            if len(adjacent) < ADJACENT_TOP_REPEATS:
-                adjacent.append((g, names[i], names[i + 1]))
-            else:
-                adjacent_omitted = True
-    print(f"  相邻两章重复的 {SHINGLE} 字片段（仅供回读，每对最多 {ADJACENT_PER_PAIR} 条、共 {ADJACENT_TOP_REPEATS} 条）：")
-    if not adjacent:
-        print("    无")
-    for g, left, right in adjacent:
-        print(f"    「{g}」 出现于相邻章：{left} ↔ {right}")
-    if adjacent_omitted:
-        print("    另有相邻候选未展开；命中须回读并列原文，不自动判错")
+            for m in pattern.finditer(line):
+                start = max(0, m.start() - 12)
+                end = min(len(line), m.end() + 12)
+                snippet = line[start:end].strip()
+                hits.append((rule_id, level, line_no, snippet, desc))
+    return hits
+
+
+def run_cross(targets: list) -> int:
+    """跨章重复短语与高频句式扫描，帮助识别多章连写产生的口头禅。"""
+    files = []
+    for t in targets:
+        p = Path(t)
+        if p.is_dir():
+            files.extend(sorted(p.rglob("*.md")))
+            files.extend(sorted(p.rglob("*.txt")))
+        elif p.is_file():
+            files.append(p)
+        else:
+            print(f"错误：路径不存在 -> {t}", file=sys.stderr)
+            return 1
+    if len(files) < 2:
+        print("跨章统计至少需要 2 个章节文件。", file=sys.stderr)
+        return 1
+
+    clean_re = re.compile(r"[^\u4e00-\u9fff]")
+    doc_freq = Counter()
+    total_freq = Counter()
+    win = 8
+
+    for f in files:
+        text = io.open(f, encoding="utf-8").read()
+        zh = clean_re.sub("", text)
+        seen_in_doc = set()
+        for i in range(max(0, len(zh) - win + 1)):
+            gram = zh[i : i + win]
+            total_freq[gram] += 1
+            seen_in_doc.add(gram)
+        for gram in seen_in_doc:
+            doc_freq[gram] += 1
+
+    print(f"== 跨章口头禅与复读扫描（共 {len(files)} 章，窗口 {win} 汉字）==")
+    shown = []
+    for gram, df in doc_freq.most_common(200):
+        if df < max(2, len(files) // 2):
+            break
+        if any(gram in prev or prev in gram for prev in shown):
+            continue
+        shown.append(gram)
+        print(f"  「{gram}」 覆盖 {df}/{len(files)} 章，共 {total_freq[gram]} 次")
+        if len(shown) >= 20:
+            break
+    if not shown:
+        print("  未发现高频跨章机械复读片段。")
     return 0
 
 
-def main():
-    args = sys.argv[1:]
-    if not args:
-        print("用法：python 审查层/确定性检查.py <正文文件|-> [更多文件]（- 表示标准输入）\n"
-              "      python 审查层/确定性检查.py --cross <正文文件>...")
+def main() -> int:
+    parser = argparse.ArgumentParser(description="截肢题材小说确定性审校扫描器（v30.0.0）")
+    parser.add_argument("targets", nargs="+", help="待检查章节路径（--cross 模式可传目录或多文件）")
+    parser.add_argument("--cross", action="store_true", help="跨章高频复读与口头禅扫描模式")
+    parser.add_argument("--no-wheelchair", action="store_true", help="角色保留完整健腿禁配轮椅")
+    parser.add_argument("--hip", action="store_true", help="开启单侧髋离断解剖边界检查")
+    parser.add_argument("--shoulder", action="store_true", help="开启单侧肩离断解剖边界检查")
+    parser.add_argument("--ancient", action="store_true", help="开启古装现代词穿帮检查")
+    parser.add_argument("--a-grade", action="store_true", help="开启 A 档全年龄尺度检查")
+    args = parser.parse_args()
+
+    if args.cross:
+        return run_cross(args.targets)
+
+    flags = {
+        "no_wheelchair": args.no_wheelchair,
+        "hip": args.hip,
+        "shoulder": args.shoulder,
+        "ancient": args.ancient,
+        "a_grade": args.a_grade,
+    }
+
+    high_count = 0
+    med_count = 0
+    info_count = 0
+
+    for target in args.targets:
+        path = Path(target)
+        if not path.is_file():
+            print(f"错误：文件不存在 -> {target}", file=sys.stderr)
+            return 1
+        try:
+            hits = scan_file(path, flags)
+        except UnicodeError as exc:
+            print(f"错误：文件非 UTF-8 编码 -> {target} ({exc})", file=sys.stderr)
+            return 1
+
+        print(f"== 确定性检查：{path.as_posix()} ==")
+        if not hits:
+            print("  无候选命中。")
+            continue
+        for rule_id, level, line_no, snippet, desc in hits:
+            if level == "HIGH":
+                high_count += 1
+            elif level == "MEDIUM":
+                med_count += 1
+            else:
+                info_count += 1
+            print(f"  [{level:<6}] {rule_id} L{line_no}: 「{snippet}」 -> {desc}")
+
+    print(f"---- 汇总：HIGH={high_count} | MEDIUM={med_count} | INFO={info_count}")
+    if high_count > 0:
+        print("结论：发现 HIGH 级候选命中，请人工逐条核实并做靶向精修。")
         return 2
-    try:
-        if args[0] == "--cross":
-            paths = _expand_paths(args[1:])
-            if not paths:
-                print("--cross 需要至少一个正文文件")
-                return 2
-            if any(str(p) == "-" for p in paths):
-                print("--cross 不支持标准输入（-），请给出正文文件路径", file=sys.stderr)
-                return 2
-            return cross(paths, load_categories())
-        rules = load_rules()
-        high = 0
-        for path in _expand_paths(args):
-            high += scan(path, rules)
-        return 1 if high else 0
-    except (OSError, UnicodeError, re.error) as exc:
-        print(f"读取或规则错误：{exc}", file=sys.stderr)
-        return 2
+    print("结论：PASS（0 HIGH 级命中）。")
+    return 0
 
 
 if __name__ == "__main__":
