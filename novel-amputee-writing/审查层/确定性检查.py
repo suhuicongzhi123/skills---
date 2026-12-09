@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""小说正文确定性检查脚本（v30.0.0）。
+"""小说正文确定性检查脚本（v30.1.0）。
 
 定位：
   高信噪比、零外部依赖的审校辅助扫描器，用于快速抓取元语言照搬、
@@ -9,7 +9,7 @@
 
 用法：
   单章检查：
-    python 审查层/确定性检查.py 章节.md [--no-wheelchair] [--hip] [--shoulder] [--ancient] [--a-grade]
+    python 审查层/确定性检查.py 章节.md [--no-wheelchair] [--hip] [--ak] [--shoulder] [--ancient] [--a-grade]
   跨章重复统计：
     python 审查层/确定性检查.py --cross 目录或文件1 [文件2 ...]
 
@@ -55,7 +55,9 @@ RULES = [
         "幕后技能库/流程黑话泄漏正文",
         re.compile(
             r"工程核对|正文露出|感官卡|窗口指纹|三维硬隔离|"
-            r"受限看点|情绪收益|叙事基准|虚构豁免|代偿事件|因果四拍"
+            r"受限看点|情绪收益|叙事基准|虚构豁免|代偿事件|因果四拍|"
+            r"读者即观看者|高点留白|双任务并发|时间抢拍|空间挤压|"
+            r"错位边界校准|关系呼吸轨|博弈对抗轨|有尊严的脆弱|一实一空并置|精准松绑|反自我阉割"
         ),
         None,
     ),
@@ -82,10 +84,15 @@ RULES = [
         "HIGH",
         "无拐/卸具空窗期疑似误用双腿交替动词（核实动作发出者是否为单腿主角）",
         re.compile(
-            r"(?:(?:把|将)?双?拐(?:杖)?(?:靠|放|搁|立|扔|丢|落)|没拿拐|未拿拐|没拄拐|"
+            r"(?:(?:(?:把|将)?双?拐(?:杖)?(?:靠|放|搁|立|扔|丢|落)|没拿拐|未拿拐|没拄拐|"
             r"卸(?:下|掉|了)假肢|没穿假肢|光着?脚|赤着?脚|去(?:门边|墙边|玄关)?(?:拿|取)拐)"
-            r"[^。！？\n]{0,22}"
-            r"(?:走过去|走回|走到|走进|走出|走来|走了过去|走了两步|迈步|迈出脚步|大步走|踱步)"
+            r"[^。！？\n]{0,24}"
+            r"(?:走过去|走回|走到|走进|走出|走来|走了过去|走了两步|迈步|迈出脚步|大步走|快步走|踱步))|"
+            r"(?:(?<![拄撑架]着拐)(?<![拄撑架]拐)"
+            r"(?:走(?:过去|回|到|向|去|近)|走了过去|迈步(?:去|向|到|走)?|大步走(?:到|去|向)?|快步走(?:到|去|向)?|踱步(?:到|去)?)"
+            r"[^。！？，；\n]{0,18}"
+            r"(?:(?:拿|取|抓|抄|捡|拎)起?(?:那副|两支|双|单)?拐|(?:把|将)(?:双|单)?拐(?:杖)?(?:拿|取|抓|抄|捡)起|"
+            r"(?:穿|套|装|戴)上?(?:好|回)?假肢|(?:把|将)假肢(?:穿|套|装|戴)上))"
         ),
         None,
     ),
@@ -142,7 +149,8 @@ RULES = [
         "HIGH",
         "古装时代词穿帮（已开启 --ancient，替换为时代本色词）",
         re.compile(
-            r"硅胶|碳纤维?|魔术贴|铝合金|钛合金|微处理器|接受腔|无障碍(?:通道|坡道|卫生间)"
+            r"硅胶|碳纤维?|魔术贴|铝合金|钛合金|微处理器|接受腔|无障碍(?:通道|坡道|卫生间)|"
+            r"幻肢|神经瘤|残肢袜|拉链|松紧带|水泥(?:地|路)?|瓷砖|沙发|塑料|不锈钢|尼龙"
         ),
         "ancient",
     ),
@@ -152,6 +160,16 @@ RULES = [
         "A 档全年龄尺度预警（已开启 --a-grade，核实是否越界）",
         re.compile(r"阴蒂|阴道|龟头|阴茎|射精|高潮喷|抽插|肉棒|花穴"),
         "a_grade",
+    ),
+    (
+        "C14",
+        "HIGH",
+        "中长膝上（经股）边界预警（已开启 --ak，核实是否误写长裤硬塞裤腰或裸残端垂直跪撑）",
+        re.compile(
+            r"(?:裤管.{0,10}塞进?裤腰|塞进?裤腰.{0,10}裤管)|"
+            r"(?:(?:大腿)?残(?:端|肢).{0,8}跪在(?:床|地|垫|沙发))"
+        ),
+        "ak",
     ),
 ]
 
@@ -226,11 +244,12 @@ def run_cross(targets: list) -> int:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="截肢题材小说确定性审校扫描器（v30.0.0）")
+    parser = argparse.ArgumentParser(description="截肢题材小说确定性审校扫描器（v30.1.0）")
     parser.add_argument("targets", nargs="+", help="待检查章节路径（--cross 模式可传目录或多文件）")
     parser.add_argument("--cross", action="store_true", help="跨章高频复读与口头禅扫描模式")
     parser.add_argument("--no-wheelchair", action="store_true", help="角色保留完整健腿禁配轮椅")
     parser.add_argument("--hip", action="store_true", help="开启单侧髋离断解剖边界检查")
+    parser.add_argument("--ak", action="store_true", help="开启单侧中长膝上（经股）着装与承重边界检查")
     parser.add_argument("--shoulder", action="store_true", help="开启单侧肩离断解剖边界检查")
     parser.add_argument("--ancient", action="store_true", help="开启古装现代词穿帮检查")
     parser.add_argument("--a-grade", action="store_true", help="开启 A 档全年龄尺度检查")
@@ -242,6 +261,7 @@ def main() -> int:
     flags = {
         "no_wheelchair": args.no_wheelchair,
         "hip": args.hip,
+        "ak": args.ak,
         "shoulder": args.shoulder,
         "ancient": args.ancient,
         "a_grade": args.a_grade,
