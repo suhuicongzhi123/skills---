@@ -1,3 +1,7 @@
 __pycache__/
 *.pyc
 .arts/
+.codeartsdoer/
+.security/
+.DS_Store
+Thumbs.db
