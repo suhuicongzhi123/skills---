@@ -1,32 +1,30 @@
-# amputee-character-writing（截肢者角色创作技能库）
+# amputee-character-writing · 截肢者角色创作技能库
 
-面向 AI 智能体与虚构创作者的**截肢者角色创作 L1 物理事实核**，覆盖现实、幻想、古装、末世、科幻、战斗、亲密成人向、多职业与多种族等全题材创作、续写、审校与改写。
+为含截肢或先天肢体缺如角色的虚构作品提供物理一致性核查，支持创作、续写、改写与审校。现实题材和非现实设定均可使用。
 
-- **当前版本**：`amputee-character-writing-v4.0.0`（32 文件正式版 · L1 物理事实核纯化版）
-- **仓库状态**：已移除旧示范样例目录 `examples/`，按 L1 物理核纯化标准完成重构，并同步至 `main`、`preview`、`develop` 三分支
-- **依赖要求**：纯 Markdown 知识库，零第三方依赖，仅使用自然语言规则与 Python 标准库做结构与镜像校验
+**当前版本** [v4.1.0](https://github.com/suhuicongzhi123/skills---/tree/amputee-character-writing-v4.1.0) · [技能入口](./amputee-character-writing/SKILL.md) · [安装与部署](#快速安装与部署) · [版本记录](#分支策略与版本记录)
 
----
+## v4.1.0 更新说明
+
+本版集中改进了小说成稿、肩髋离断、战斗和日常动作的物理一致性。沿用原有 32 份 Markdown 文件，安装路径和调用方式不变。
+
+- **成稿与审校**　发现误写时，直接改写相关语句和后续动作，清除旁白里的自我纠错。保留人物有意的误认和改口。审校时逐句定位矛盾，避免把相邻的合理动作一并判错。
+- **肩膀、胯部和肢段**　单纯肩离断侧没有上臂，但肩部仍可被触碰，通常也能耸肩。单纯髋离断侧没有大腿，但保留骨盆，髋部体表仍可贴靠或受压。若同时切除其他结构，按实际范围另判。
+- **交手与闪避**　分开核对对手能辨认的目标、出手方向、运动轨迹与实际接触。缺肢本身不会自动形成诱饵、优先目标或反击机会。保留故事中已有依据的佯动与误判。
+- **日常操作与起居**　新增 17 条判断依据，涵盖单手取物、书写、旋拧、擦洗、按键与触屏、拉链与衣袋、端杯、坐轮椅时开门与转向、床面转移和翻身等。按动作取用，不预设辅具或他人协助。
+- **感觉、动作与器具**　区分幻肢感、真实肌肉收缩和假肢传回的振动。细化假手开合、假膝阻尼、悬吊、轮锁与滑移、肌电采集等条件。多人和复合缺失逐人逐侧核对。
+- **状态连续性**　分别追踪身体部位、器具、衣物和设定的有效范围。临时能力结束后，永久改变和其他仍有效的能力继续保留。
+
+维护对照题扩展到 80 道，其中 23 道覆盖新增的日常场景和器具条件。题目与测试记录留在维护工作区，不随技能加载。较弱模型在三肢组合、充电联锁和限定改写中仍有误判。
 
 ## 核心定位与原则
 
-本技能严格限定为 **L1 物理事实核**，只校验与截肢相关的身体结构、生理、受力、穿脱几何拓扑、器具机械功能与非现实设定自洽。
+本技能只处理与肢体缺失相关的解剖、生理、受力、穿脱、器具和世界设定。采用纯 Markdown，不依赖第三方库。结构与镜像校验使用 Python 标准库。
 
-1. **事实基线（默认硬约束）**
-   - 逐侧判断真实部位、关节和接触。缺如部位不发力；穿戴、持有、承重与控制分别判断；互斥动作不同刻占用同一部位。
-   - 区分主动控制、非自主反应、幻肢主观感、被动位移与器具机械动作；幻肢感不施加外力；单纯肢体截肢不代表生殖器神经功能丧失。
-   - 库内使用标准解剖术语、力学术语与设备标准编号精确标定结构与条件；正式创作时按题材、时代、视角、人物身份与文风自然选用或转译，换词不改变底层结构与受力边界。
-2. **物理事实与人物所知分离**
-   - 幕后已知的结构、故障和设定不自动成为人物知识；分别判断“结构允许”“本人会操作”“当下成功”。
-   - 人物的猜测、误判、隐瞒或转述可与事实有差异，核查保留既有信息差。
-3. **非现实设定自洽约束**
-   - 超出现实物理的能力、器具、再生或种族新增部位，以设定中**显式声明**的结构或功能范围为准；兼容硬规则、软规则与无代价或完全恢复。
-   - 各场景共享同一套有效规则；条件变化时只撤去已失效的作用，保留其他有效能力与已发生的持久改变；未改写处遵循物理基线。
-4. **情节层零干预与核查留幕后**
-   - 题材、文风、节奏、心理、关系、尺度、立场、结局、辅具取舍与动作选择沿用委托与原文；结构允许的动作不附加距离、地形、体能或停用条件。
-   - 不混入通用写作课、心理/审美预设、L2/L3 安全/保养/法规祈使条款或“注释消融”补丁；事实条目与检查顺序不规定正文写法与次序，不借旁白或台词播报核查步骤。
-
----
+1. **按实际条件判断**　身体结构允许、本人会操作、当下成功分别判断。接触、穿戴、持有、承重与控制可能同时发生，只有要求互斥时才构成冲突。
+2. **保留信息差**　人物能看到或感知的内容可能有限。省略中间步骤、猜测、误判、隐瞒或转述本身不构成物理矛盾。
+3. **尊重世界设定**　显式设定只改写声明范围，兼容硬规则、软规则、无代价能力和完全恢复。未改写处沿用物理基线。
+4. **保持创作自由**　文风、视角、人物关系、行动选择、尺度与结局依照委托。核查留在幕后，术语可按语境转译，正文无需讲解力学过程。
 
 ## 仓库目录结构（32 个技能文件）
 
@@ -37,7 +35,7 @@
 ├── .gitattributes
 ├── .gitignore
 └── amputee-character-writing/                       # 技能主目录（共 32 个 Markdown 文件）
-    ├── SKILL.md                                     # 主入口（定位与零干预、事实基线、设定自洽、映射与幕后核查，95 行）
+    ├── SKILL.md                                     # 主入口（定位与零干预、事实基线、设定自洽、映射与幕后核查，138 行）
     └── references/
         ├── hip-disarticulation-single.md            # 单侧髋离断（髋关节离断）
         ├── hip-disarticulation-bilateral.md         # 双侧髋离断（髋关节离断）
@@ -57,10 +55,10 @@
         ├── extended-planes.md                       # 表外延伸截肢平面代理与差异指南（8 类）
         ├── device-loss.md                           # 失去辅具时的结构替代矩阵
         ├── clothing.md                              # 服装几何拓扑与辅具耦合
-        ├── daily-environments.md                    # 常见环境、阶段差异与多人交互物理事实
+        ├── daily-environments.md                    # 常见环境、日常操作、起居及多人协作
         ├── adult-writing.md                         # 情欲与亲密场景物理、生理与状态连续性
         ├── genre-adaptation.md                      # 多题材接口、多种族部位与设定自洽约束
-        ├── combat.md                                # 逐类型战斗力学与循环逻辑
+        ├── combat.md                                # 战斗目标、轨迹、接触与逐类型力学
         └── devices/                                 # 9 类器具文件（各含 4 要素）
             ├── elbow-crutches.md                    # 肘拐（前臂拐）
             ├── axillary-crutches.md                 # 腋拐
@@ -73,50 +71,63 @@
             └── residual-limb-socks-and-liners.md    # 残肢袜套、内衬与接受腔界面耗材
 ```
 
-- **15 个类型文件**统一采用 4 栏结构：`解剖与形态事实`、`功能、力学与控制边界`、`常见物理穿帮`（仅做证伪）、`组合叠加规则`。当前共 **307 条**事实条目（单文件 19–22 条）与 **165 组**证伪条目（单文件 10–14 组）。
+- **15 个类型文件**统一采用 4 栏结构：`解剖与形态事实`、`功能、力学与控制边界`、`常见物理穿帮`（仅做证伪）、`组合叠加规则`。当前共 **318 条**事实条目（单文件 19–26 条）与 **172 组**证伪条目（单文件 10–14 组）。
 - **9 个器具文件**统一采用 4 要素结构：`结构与机械原理`、`类型适配条件`、`穿脱、上下与状态切换`、`能力边界与物理失效因果`（`canes-and-walkers.md` 含手杖与助行器两套）。
 
 ---
 
 ## 快速安装与部署
 
-### 1. 克隆仓库（默认 `main` 或指定版本 Tag）
+### 1. 获取指定版本
 
 ```bash
-git clone https://github.com/suhuicongzhi123/skills---.git
+git clone --branch amputee-character-writing-v4.1.0 --single-branch https://github.com/suhuicongzhi123/skills---.git
 cd skills---
-# 如需锁定正式发布版本，可检出对应 Tag：
-git checkout amputee-character-writing-v4.0.0
 ```
 
-### 2. 部署到用户级或项目级技能目录
+需要跟踪主线时，将上面的标签换成 `main`。
 
-将 `amputee-character-writing` 目录完整复制到你的智能体技能加载根目录（例如 `~/.agents/skills/` 或项目内的 `.agents/skills/`）：
+### 2. 选择一个安装位置
 
-**Windows (PowerShell)**：
+将仓库内的 `amputee-character-writing/` 目录复制到下列位置之一。若已有本地修改，先比较差异，避免覆盖。
+
+| 范围 | 部署后的入口 |
+|---|---|
+| 当前用户 | `~/.agents/skills/amputee-character-writing/SKILL.md` |
+| 单个项目 | `<项目根目录>/.agents/skills/amputee-character-writing/SKILL.md` |
+
+在仓库根目录执行下列命令，可将入口和引用文件安装到当前用户目录。同名文件会被覆盖。若从早期版本升级，核对下方校验结果后再处理遗留文件。
+
+**Windows PowerShell**
 
 ```powershell
-$target = Join-Path $env:USERPROFILE ".agents\skills\amputee-character-writing"
-if (Test-Path $target) { Remove-Item -Recurse -Force $target }
-New-Item -ItemType Directory -Force -Path (Split-Path $target) | Out-Null
-Copy-Item -Recurse -Force ".\amputee-character-writing" $target
+$target = Join-Path $env:USERPROFILE ".agents/skills/amputee-character-writing"
+foreach ($part in @(".", "references", "references/devices")) {
+    $source = Join-Path "./amputee-character-writing" $part
+    $dest = Join-Path $target $part
+    New-Item -ItemType Directory -Force -Path $dest | Out-Null
+    Get-ChildItem -LiteralPath $source -File -Filter "*.md" | Copy-Item -Destination $dest -Force
+}
 ```
 
-**macOS / Linux**：
+**macOS / Linux**
 
 ```bash
-mkdir -p ~/.agents/skills
-rm -rf ~/.agents/skills/amputee-character-writing
-cp -R ./amputee-character-writing ~/.agents/skills/amputee-character-writing
+target="$HOME/.agents/skills/amputee-character-writing"
+mkdir -p "$target/references/devices"
+cp amputee-character-writing/SKILL.md "$target/"
+cp amputee-character-writing/references/*.md "$target/references/"
+cp amputee-character-writing/references/devices/*.md "$target/references/devices/"
 ```
 
-### 3. 使用与按需加载原则
+### 3. 使用与按需加载
 
-- 智能体在处理截肢者角色创作、续写、审校或改写任务时，读取 `amputee-character-writing/SKILL.md`。
-- 按角色和当前动作取用相关段落：单上下肢或缺失三肢及以上先读复合文件再读对应基础文件；双侧同平面读双侧文件，异平面分别读单侧文件；表外平面结合代理文件按实际结构覆写。
-- 器具仅作背景且无使用、穿脱、调整、检修、故障或展示时不加载对应器具文件；计划性脱具且无替代移动或操作需求，或本不用辅具时不加载 `references/device-loss.md`；不为排除无关类型遍读文件。
+从 [SKILL.md](./amputee-character-writing/SKILL.md) 开始，按人物与动作选取相关段落。复合缺失先读复合类型，再按各侧实际平面取基础文件。表外平面按实际结构覆写。
 
----
+- [日常环境](./amputee-character-writing/references/daily-environments.md) 第 6 节处理取放、清洁、触屏和饮食，第 7 节处理门、家具、转移与卧位。
+- [服装](./amputee-character-writing/references/clothing.md) 处理穿脱、衣物受力、拉链和衣袋。[战斗](./amputee-character-writing/references/combat.md) 处理目标、轨迹、接触和攻防中的部位占用。
+- 仅作背景的器具只延续位置。临时换手或卸力不自动触发失具，计划性脱具且无替代需求时跳过失具文件。
+- 初稿只取相关正向事实，复核已有文字时再查适用的反例。引用文件中提到的物件不会触发连锁加载。
 
 ## 分支策略与版本记录
 
@@ -124,11 +135,15 @@ cp -R ./amputee-character-writing ~/.agents/skills/amputee-character-writing
 
 | 分支 | 定位 | 当前对齐版本 |
 |---|---|---|
-| `main` | 稳定主线发布分支 | `amputee-character-writing-v4.0.0` |
-| `preview` | 预发布验证分支 | `amputee-character-writing-v4.0.0` |
-| `develop` | 日常开发与集成主线 | `amputee-character-writing-v4.0.0` |
+| `main` | 稳定主线发布分支 | `amputee-character-writing-v4.1.0` |
+| `preview` | 预发布验证分支 | `amputee-character-writing-v4.1.0` |
+| `develop` | 日常开发与集成主线 | `amputee-character-writing-v4.1.0` |
 
 ### 版本演进（`amputee-character-writing`）
+
+- **[`amputee-character-writing-v4.1.0`](#v410-更新说明)**（成稿纠错、肩髋离断、战斗与日常操作）
+  - 保留 32 份技能文件及原有安装路径。入口为 138 行。15 份类型文件共 318 条事实、172 组证伪。
+  - [查看与 v4.0.0 的完整差异](https://github.com/suhuicongzhi123/skills---/compare/amputee-character-writing-v4.0.0...amputee-character-writing-v4.1.0)
 
 - **`amputee-character-writing-v4.0.0`**（L1 物理事实核纯化重构 · 32 文件版）
   - **架构纯化与移除示范样例（34 → 32 文件）**：彻底移除 `examples/` 目录（`realistic-scene.md`、`fantasy-scene.md`），将技能库收敛为纯粹的 **L1 物理事实核**（1 入口 + 15 类型 + 9 器具 + 7 通用与专题），删除通用写作课、心理/审美预设、L2/L3 安全与保养祈使条款及注释消融补丁。
