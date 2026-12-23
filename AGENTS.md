@@ -1,33 +1,35 @@
-# 仓库与工作区维护说明：截肢者角色创作技能
+# 仓库与工作区维护说明：截肢者角色创作与去 AI 化技能库
 
 ## 1. 维护对象与主副本
 
-本仓库维护并发布 `amputee-character-writing` 技能。默认维护顺序为：
+本仓库维护并同步发布两套独立技能：`amputee-character-writing`（L1 物理事实核，32 份交付文件）与 `amputee-prose-deai`（表达层去 AI 化与文风校准，7 份交付文件），合计 **39 个 Markdown 文件**。默认维护顺序为：
 
-1. 在工作区镜像或本仓库副本中阅读、修改和测试。
+1. 在工作区主副本或本仓库副本中阅读、修改和测试（验收前只改工作区）。
 2. 验收通过后同步到用户级技能目录与发布仓库。
-3. 同步后比较全部 Markdown 文件集合与内容哈希（含检查并清理多出的旧文件或空目录）。
+3. 同步后比较全部 Markdown 文件集合与逐文件 SHA-256 哈希（含检查并清理多出的旧文件或空目录）。
 
-| 用途 | 位置 |
-|---|---|
-| 本 Git 发布仓库副本 | `amputee-character-writing/` |
-| 跨对话维护主副本 | `.agents/skills/amputee-character-writing/` |
-| Windows 当前用户级部署副本 | `%USERPROFILE%\.agents\skills\amputee-character-writing\` |
-| macOS/Linux 用户级部署副本 | `~/.agents/skills/amputee-character-writing/` |
+| 技能 | 发布仓库副本 | 跨对话维护主副本 | 用户级部署副本 | 交付份数 |
+|---|---|---|---|---|
+| `amputee-character-writing` | `amputee-character-writing/` | `.agents/skills/amputee-character-writing/` | `~/.agents/skills/amputee-character-writing/`（Windows：`%USERPROFILE%\.agents\skills\amputee-character-writing\`） | 入口及 31 份引用，共 32 份 |
+| `amputee-prose-deai` | `amputee-prose-deai/` | `.agents/skills/amputee-prose-deai/` | `~/.agents/skills/amputee-prose-deai/`（Windows：`%USERPROFILE%\.agents\skills\amputee-prose-deai\`） | 入口及 6 份引用，共 7 份 |
 
-发布仓库、工作区镜像与用户级副本只同步 `SKILL.md` 与 `references/` 中的 Markdown 文件。`.codeartsdoer/`、`.security/`、编辑器索引、缓存和版本控制元数据不属于技能交付物，不复制、不纳入哈希集合。
+发布仓库、工作区镜像与用户级副本只同步各技能目录内登记的 `SKILL.md` 与 `references/` 中的 Markdown 文件。`.codeartsdoer/`、`.security/`、编辑器索引、缓存和版本控制元数据不属于技能交付物，不复制、不纳入哈希集合。维护脚本、验收清单、历史摘要与独立项目稿件放在技能目录外，不随技能发布。
 
 若多侧同时发生变化，先按相对路径比较内容并人工合并；不得仅凭时间戳盲目覆盖。新增或删除文件时，各侧都要检查文件集合，而不只检查同名文件内容。
 
 ## 2. 持续适用的隔离约束
 
-维护、测试和审查本技能时，不得读取、加载、搜索或参考 `novel-amputee-writing` 与 `video-amputee-prompt` 的正文、结构、示例、描述或缓存。技能列表中的摘要也不可作为信息来源。所有修改只依据当前任务、现有新技能、通用解剖与物理常识及原创能力完成。
+维护、测试和审查上述技能时，不得读取、加载、搜索或参考 `novel-amputee-writing` 与 `video-amputee-prompt` 的正文、结构、示例、描述或缓存。技能列表中的摘要也不可作为信息来源。两套技能各自独立维护，内容修改只依据当前任务、目标技能、通用解剖与物理常识、中文写作表达规律及原创能力完成。
 
-测试代理也必须收到同一禁令，并将读取范围限制在新技能的仓库副本、工作区镜像或用户级部署副本。
+测试代理也必须收到同一禁令，按组限定到目标技能的一个副本（无技能组不读任何文件）。
 
 ## 3. 当前结构与固定约束
 
-当前共有 **32 个 Markdown 文件**：1 个主文件、11 个固定类型文件、4 个已登记低平面可选类型文件、9 个器具文件、7 个通用与专题文件。不保留示范样例目录 `examples/`。
+本仓库共包含 **39 个 Markdown 交付文件**（`amputee-character-writing` 32 份 + `amputee-prose-deai` 7 份）。
+
+### 3.1 `amputee-character-writing`（32 个 Markdown 文件）
+
+1 个主文件、11 个固定类型文件、4 个已登记低平面可选类型文件、9 个器具文件、7 个通用与专题文件。不保留示范样例目录 `examples/`。
 
 ```text
 amputee-character-writing/
@@ -71,7 +73,27 @@ amputee-character-writing/
 
 后续若按需要增删已登记文件，须同步更新 `SKILL.md` 映射表、各侧副本及本文件计数。
 
-## 4. 内容与编辑规则（L1 物理核纯化标准）
+### 3.2 `amputee-prose-deai`（7 个 Markdown 文件）
+
+1 个主文件、6 份已登记引用文件。不保留额外子目录或样例目录。
+
+```text
+amputee-prose-deai/
+├── SKILL.md
+└── references/
+    ├── amputee-ai-artifacts.md         # 截肢小说 6 类专属 AI 病灶与转译指南
+    ├── structural-and-lexical-deai.md  # 通用结构、词法去 AI 化与防矫枉过正
+    ├── dialogue-and-pov.md             # 对话、视角与叙述腔调校准
+    ├── style-extraction.md             # 六维文风指纹提取与前文对齐协议
+    ├── genre-style-boundaries.md       # 多题材文风适配与反误杀边界
+    └── fact-lock-protocol.md           # 事实锁与物理初稿协同润色协议
+```
+
+增删文件时须同步更新 `SKILL.md` 映射表、检查脚本清单、各侧副本及本文件计数。
+
+## 4. 内容与编辑规则
+
+### 4.1 `amputee-character-writing`（L1 物理核纯化标准）
 
 - **编码与路径**：全部文件使用 UTF-8（无 BOM）与 LF 换行；技能包内部跨文件引用统一使用相对技能根目录的正斜杠路径（如 `SKILL.md`、`references/extended-planes.md`、`references/devices/power-wheelchairs.md`），文件名大小写与磁盘一致。
 - **定位与绝对中立**：本技能严格限定为 **L1 物理事实核**，仅保留解剖存在性、生理事实、生物力学、并发占用、几何穿脱拓扑、机械原理、硬件联锁与非现实设定自洽约束。严禁混入：
@@ -103,6 +125,22 @@ amputee-character-writing/
 - **委托范围**　纯审校只反馈矛盾或必要条件。获准改写时保持用户给定的人物、装备、世界观和尺度，不能为解决冲突擅自补人、补器具或引入能力。
 - **零外部依赖**：维护与验收仅使用自然语言清单、Markdown 和 Python 标准库。
 
+### 4.2 `amputee-prose-deai`（表达层去 AI 化与文风校准标准）
+
+- **编码与路径**：全部文件使用 UTF-8（无 BOM）与 LF 换行（末尾保留 LF）；技能包内部跨文件引用统一使用相对技能根目录的正斜杠路径（如 `SKILL.md`、`references/fact-lock-protocol.md`），文件名大小写与磁盘一致。除 `SKILL.md` 外其余引用文件首行必须为一级标题，不含 YAML 元数据。
+- **定位与禁区**：只管含截肢或先天肢体缺如角色中文虚构作品的表达层去 AI 化、文风指纹提取与带事实锁润色。不介入 L1 物理裁定，不预设剧情、单一文风或人物心理，不设立死板禁词表/黑名单词汇表或写作教程。
+- **冲突裁决优先级**：固定为 `锁定事实与物理清晰度 > 委托原话与有意安排 > 前文文风指纹与目标题材风格 > 去 AI 化规则`。
+- **强保真禁区**：纯物理审校、变体比较、只改物理错处、只改标点或时态、禁止扩写或逐字保真等任务不执行表达润色；遇实质物理穿帮或互斥冲突时停止润色并原样标注矛盾交回 `amputee-character-writing` 或委托人。
+- **`SKILL.md` 约束**：含元数据不超过 200 行，单行 `description`，映射全部 6 份引用文件。
+- **6 份引用文件固定 4 栏结构**：
+  - `references/amputee-ai-artifacts.md`：`1. 识别机理` / `2. 表达改写原则` / `3. 反误杀边界` / `4. 事实保真约束`
+  - `references/structural-and-lexical-deai.md`：`1. 识别机理` / `2. 表达改写原则` / `3. 反误杀边界` / `4. 防新型去 AI 模板腔校准`
+  - `references/dialogue-and-pov.md`：`1. 识别机理` / `2. 表达改写原则` / `3. 反误杀边界` / `4. 事实保真约束`
+  - `references/style-extraction.md`：`1. 六维文风指纹` / `2. 抽取与初始化流程` / `3. 风格免杀白名单` / `4. 跨段续写与一致性核对`
+  - `references/genre-style-boundaries.md`：`1. 题材分界总则` / `2. 六大常见题材分界表` / `3. 特殊视角与人设豁免` / `4. 跨题材与混搭处理`
+  - `references/fact-lock-protocol.md`：`1. 事实锁解析与不可变锚点` / `2. 物理初稿的保真转译技巧` / `3. 局部单句顺句边界` / `4. 停止润色与回交触发条件`
+- **零外部依赖**：维护与验收仅使用自然语言清单、Markdown 和 Python 标准库。
+
 ## 5. 跨文件一致性重点
 
 每次修改后至少核对以下边界：
@@ -122,45 +160,49 @@ amputee-character-writing/
 - 同一部位的接触、行程、载荷或控制要求相互排斥时才判占用冲突。发射循环按实际机构核对装填、上弦或供弹与复位。
 - 日常动作区分能触及和能取回、相对运动与整体位移、同时与先后输入、受载与空载高度。区分表面电极和植入式电极。假脚承重时保留经接受腔传力的路径。踝离断未指定术式时不推定跟垫位置。
 - 五类运动来源（主动控制、非自主反应、幻肢主观感、被动位移、器具机械动作）界限清晰；单凭肢体截肢不能判定生殖器神经功能受损；残肢敏感度个体分化；亲密场景换姿与脱具保持支点、器具（含停放位、轮锁、电源）、衣物拓扑与转场连续；超常设定在亲密场景同等生效。
+- **`amputee-prose-deai` 与 `amputee-character-writing` 双技能零冲突重点**：
+  - 事实锁内区分“本段显性锚点”（须清晰落笔）与“幕后约束”（绝不违背但不强行播报）；局部单句顺句仅改目标 1–2 句，并按当前上下文是否已交代来两分处理医学档案式前缀。
+  - 严守先天肢体缺如禁用“断臂”“断腿”“切口”“旧伤”等后天创伤词；肩离断/髋离断不转译成暗含上臂/大腿残段的词；不把泛称“拐”擅自具体化，不擅自添写无代价超常能力的未设定代价。
+  - 模糊日常略写仅在事实锁已确认物理成立且不改前提时方可消歧转译；字面实质物理穿帮须停手熔断交回，而仅有多余“未用某具”限制播报且无实际违规使用时直删不熔断。
+  - 双技能并载直写或承接物理初稿时，定稿前须把无意回渗进非专业语境的物理底本术语与说明句式二次转译；新角色首秀在可见/已知范围内保留一笔自然清晰度锚点，严禁隔着不透明衣物写透视观察。
 
 ## 6. 验收流程
 
 ### 6.1 结构检查
 
-在仓库根目录运行（若在工作区镜像中运行，将路径替换为 `.agents/skills/amputee-character-writing`）：
+在仓库根目录运行（若在工作区镜像中运行，将路径替换为 `.agents/skills/<技能名>`）：
 
 ```bash
-python -c "from pathlib import Path; r=Path('amputee-character-writing') if Path('amputee-character-writing').exists() else Path('.agents/skills/amputee-character-writing'); f=list(r.rglob('*.md')); assert len(f)==32, len(f); assert not (r/'examples').exists(); assert len((r/'SKILL.md').read_text(encoding='utf-8').splitlines())<=200; assert len(list((r/'references/devices').glob('*.md')))==9; assert all(not p.read_bytes().startswith(b'\xef\xbb\xbf') and b'\r\n' not in p.read_bytes() for p in f); print('BASIC_STRUCTURE_OK',len(f))"
+python -c "from pathlib import Path; specs=[('amputee-character-writing',32,9),('amputee-prose-deai',7,None)]; [((r:=Path(n) if Path(n).exists() else Path('.agents/skills')/n),(f:=list(r.rglob('*.md'))), (_ for _ in ()).throw(AssertionError((n,len(f)))) if len(f)!=cnt else None, (_ for _ in ()).throw(AssertionError('examples')) if (r/'examples').exists() else None, (_ for _ in ()).throw(AssertionError('entry>200')) if len((r/'SKILL.md').read_text(encoding='utf-8').splitlines())>200 else None, (_ for _ in ()).throw(AssertionError('devices')) if dev is not None and len(list((r/'references/devices').glob('*.md')))!=dev else None, (_ for _ in ()).throw(AssertionError('encoding')) if any(p.read_bytes().startswith(b'\xef\xbb\xbf') or b'\r\n' in p.read_bytes() for p in f) else None) for n,cnt,dev in specs]; print('BASIC_STRUCTURE_OK', 39)"
 ```
 
 随后逐项核查：
 
-- 11 个固定类型文件与 4 个低平面可选类型文件的精确文件名、4 栏结构、事实数量（≥ 12）与穿帮数量（≥ 10，且右侧仅证伪无替代菜单）。
-- 除 `SKILL.md` 外的其余 31 个 Markdown 均在主文件映射表中，技能包内全部相对技能根目录的路径引用在磁盘上真实存在。
-- 9 个器具文件均具备 4 要素结构（`canes-and-walkers.md` 含手杖与助行器两套），且 `device-loss.md`、`clothing.md`、`combat.md` 与 9 个器具文件均覆盖 11 固定类型、兼容 4 低平面并衔接 `extended-planes.md`，三肢区分 A/B。
-- 中立性与零注释消融扫描：确认无土味口语/自造解剖词、无反照抄封条、无“由剧情/情节/创作决定”句尾消融补丁、无心理/微动作/审美推销文案、无 L2/L3 祈使保养/安全/法规禁令、无通用写作课条款。
+- `amputee-character-writing`：11 个固定类型文件与 4 个低平面可选类型文件的精确文件名、4 栏结构、事实数量（≥ 12）与穿帮数量（≥ 10，且右侧仅证伪无替代菜单）；除 `SKILL.md` 外的其余 31 个 Markdown 均在主文件映射表中；9 个器具文件均具备 4 要素结构（`canes-and-walkers.md` 含手杖与助行器两套），且 `device-loss.md`、`clothing.md`、`combat.md` 与 9 个器具文件均覆盖 11 固定类型、兼容 4 低平面并衔接 `extended-planes.md`，三肢区分 A/B；中立性与零注释消融扫描通过。
+- `amputee-prose-deai`：入口 6 份引用映射齐全且无重复、`SKILL.md` 含核心模式与裁决线索、6 份引用均符合固定 4 栏结构且无空栏、无死板禁词表、无禁读标识、全部内部相对引用真实存在且表格列数一致。
 
 ### 6.2 镜像一致性检查
 
 在仓库根目录运行（使用 `Path.home()`，不绑定特定用户名）：
 
 ```bash
-python -c "from pathlib import Path; import hashlib; a=Path('amputee-character-writing') if Path('amputee-character-writing').exists() else Path('.agents/skills/amputee-character-writing'); b=Path.home()/'.agents/skills/amputee-character-writing'; h=lambda r:{p.relative_to(r).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in r.rglob('*.md')}; x=h(a); y=h(b); assert x==y, {'only_repo':sorted(set(x)-set(y)),'only_user':sorted(set(y)-set(x)),'different':sorted(k for k in set(x)&set(y) if x[k]!=y[k])}; assert not (b/'examples').exists(); print('MIRROR_MATCH',len(x))"
+python -c "from pathlib import Path; import hashlib; h=lambda r:{p.relative_to(r).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(r.rglob('*.md'), key=lambda q:q.relative_to(r).as_posix())}; m=lambda d:hashlib.sha256(('\n'.join(f'{d[k]}  {k}' for k in sorted(d))+'\n').encode('utf-8')).hexdigest(); [((a:=Path(n) if Path(n).exists() else Path('.agents/skills')/n),(b:=Path.home()/'.agents/skills'/n),(x:=h(a)),(y:=h(b)), (_ for _ in ()).throw(AssertionError((n,sorted(set(x)-set(y)),sorted(set(y)-set(x)),sorted(k for k in set(x)&set(y) if x[k]!=y[k])))) if x!=y else None, (_ for _ in ()).throw(AssertionError('examples')) if (b/'examples').exists() else None, print('MIRROR_MATCH',n,len(x),m(x))) for n in ('amputee-character-writing','amputee-prose-deai')]"
 ```
 
 ### 6.3 独立审查与对比实测
 
-每次实质性修改后，由独立代理沿用父代理模型盲审全部技能文件，核对字句、漏改错改、隐性引导、解剖与物理事实。协调者复核修正。审查、修订、评分与复核均沿用父代理模型。
+每次实质性修改后，由独立代理沿用父代理模型盲审目标技能的全部文件，核对字句、漏改错改、隐性引导、解剖与物理事实或反误杀边界与跨文件冲突。协调者复核修正并复查。审查、修订、评分与复核均沿用父代理模型。
 
 仅对照实测使用较弱模型。同步前在三个独立上下文使用同一模型、同一推理设置和同题，记录模型与设置。A 组不用技能且不读文件，B 组只读同步前用户级副本，C 组只读选定的候选副本。逐组传达第 2 节的隔离约束，不向测试代理提供预期答案或其他组结果。
 
-核对各类型与平面、穿脱、驾驶、联锁、多人协作、亲密场景、非现实设定与移动连续性。覆盖成稿纠错、肩髋接触、攻防目标和日常操作。比较物理成立、状态连续、遵守委托与零剧情干预，允许多种可行路径。测试与维护资料留在技能目录外。
+- `amputee-character-writing`：核对各类型与平面、穿脱、驾驶、联锁、多人协作、亲密场景、非现实设定与移动连续性；覆盖成稿纠错、肩髋接触、攻防目标和日常操作；比较物理成立、状态连续、遵守委托与零剧情干预，允许多种可行路径。
+- `amputee-prose-deai`：执行含事实锁保真反查的隔离对照（覆盖 6 类特化与 6 类通用病灶、文风对齐、强保真禁区、实质穿帮熔断、局部单句顺句、新角色首秀锚点与防底本词库回渗）。测试与维护资料留在技能目录外。
 
 ## 7. 维护完成条件
 
-- 结构检查、编码/换行检查、中立性与跨文件一致性检查全部通过。
+- 两套技能共 39 份文件的结构检查、编码/换行检查、中立性/反误杀边界与跨文件一致性检查全部通过。
 - 独立盲审复核通过，发现的问题已在主副本修完并复查。
-- 发布仓库副本、工作区镜像与用户级副本文件集合及 SHA-256 哈希完全一致（无孤儿文件或残留 `examples/` 目录）。
+- 发布仓库副本、工作区镜像与用户级副本文件集合及逐文件 SHA-256 哈希完全一致（无孤儿文件或残留 `examples/` 目录）。
 - 未把测试输出、临时日志、缓存或隐藏元数据混入技能目录。
-- 文件布局、维护流程或加载规则发生变化时，已同步更新本文件。
+- 文件布局、维护流程或加载规则发生变化时，已同步更新本文件及 `README.md`。
 - 最终交付使用完整绝对路径；技能包内部跨文件引用统一使用相对技能根目录路径，`AGENTS.md` 等仓库说明使用相对路径。

@@ -1,10 +1,26 @@
-# amputee-character-writing · 截肢者角色创作技能库
+# 截肢者角色创作与去 AI 化技能库（amputee-character-writing & amputee-prose-deai）
 
-为含截肢或先天肢体缺如角色的虚构作品提供物理一致性核查，支持创作、续写、改写与审校。现实题材和非现实设定均可使用。
+本仓库收录并同步发布两套可独立使用、亦可协同配合的中文虚构创作技能：
 
-**当前版本** [v4.3.0](https://github.com/suhuicongzhi123/skills---/tree/amputee-character-writing-v4.3.0) · [技能入口](./amputee-character-writing/SKILL.md) · [安装与部署](#快速安装与部署) · [版本记录](#分支策略与版本记录)
+- **[`amputee-character-writing`](./amputee-character-writing/SKILL.md)**（32 个文件，v4.3.0）：**L1 物理事实核**，核对含截肢或先天肢体缺如角色的身体、动作、辅具、穿戴和世界设定的物理一致性，支持创作、续写、改写与审校。
+- **[`amputee-prose-deai`](./amputee-prose-deai/SKILL.md)**（7 个文件，2026-12-23 双技能联动优化版）：**表达层去 AI 化与文风校准**，消除通用及截肢题材特有的 AI 写作惯性，支持直写/续写、带事实锁润色、局部单句顺句与纯诊断。
 
-## v4.3.0 更新说明
+拉取本仓库主线分支即可**一次性获取全部两个技能**（共 **39 个 Markdown 文件**）。现实题材和非现实设定均可使用。
+
+**当前同步** [主线 `main`](https://github.com/suhuicongzhi123/skills---/tree/main) · [物理技能入口](./amputee-character-writing/SKILL.md) · [去 AI 化技能入口](./amputee-prose-deai/SKILL.md) · [安装与部署](#快速安装与部署) · [版本记录](#分支策略与版本记录)
+
+## 最新更新说明
+
+本次同步新增独立技能 **`amputee-prose-deai`**（共 7 个 Markdown 文件，清单 SHA-256 `e953293a817cfca250da39f1f73a49c3d521f399610bf58a9d3c9e9cb79d6bb7`），并保留现行 **`amputee-character-writing` v4.3.0**（共 32 个 Markdown 文件，清单 SHA-256 `b9bb28c6064bd8e917c73c8e476e118fcbd8a1ad4748494a2796f132a914caa`）。用户拉取 `main` / `preview` / `develop` 任一分支均可直接获得全部两个技能。
+
+### 新增独立技能：`amputee-prose-deai`（2026-12-23 双技能联动优化版）
+
+- **职责分离与冲突裁决**：专管表达层（结构、节奏、视角、对白、词法、感官与情绪自然度），不介入 L1 物理裁定、不预设单一文风；固定裁决优先级为 `锁定事实与物理清晰度 > 委托原话与有意安排 > 前文文风指纹与目标题材风格 > 去 AI 化规则`。
+- **四种工作模式与强保真禁区**：支持直写/续写、带事实锁润色、局部单句顺句（仅改目标 1–2 句）与纯诊断（不改正文）。纯物理审校、变体比较、只改物理错处、只改标点或时态、禁止扩写或逐字保真等任务不执行表达润色；遇实质物理穿帮或事实锁冲突时停止润色并交回 `amputee-character-writing` 或委托人。
+- **双维去 AI 化与反误杀边界**：覆盖 6 类截肢题材专属 AI 惯性（无端励志与苦难奇观、打卡式提及、力学说明书腔、代偿流水账、配角客服关怀腔、材质/残肢感官套话）与 6 类通用虚构 AI 惯性（结构均质、段尾升华、情绪贴签、视角渗漏与发言腔对白、低熵重复与翻译腔、情绪磨圆与隐性说教），并配套六维文风指纹抽取、免杀白名单与六大题材分界表，防止洗成统一的极简冷硬短句。
+- **双技能联动优化**：补齐事实锁“本段显性锚点 vs 幕后约束”分层、局部单句顺句消化医学档案前缀两分规则、模糊日常略写防歧义转译与实质穿帮熔断区分、双技能并载与承接物理初稿时防底本词库回渗、新角色首秀必要清晰度锚点反误杀（严守遮挡禁透视边界），并按需收窄参考文件加载范围。
+
+### `amputee-character-writing` v4.3.0 更新说明
 
 本版更新了 24 份技能文件（+63 / -54 行），重点收紧了委托排除项与开放创作边界、幕后核查隔离、泛称拐杖与独立单腿跳判定，以及假肢随动铰链、骨整合无口缘限位和电动轮椅离合/抱闸状态等物理细节。文件数量（32 份）、安装路径和调用方式均保持不变。
 
@@ -17,14 +33,27 @@
 
 ## 核心定位与原则
 
-本技能只处理与肢体缺失相关的解剖、生理、受力、穿脱、器具和世界设定。采用纯 Markdown，不依赖第三方库。结构与镜像校验使用 Python 标准库。
+两套技能均采用纯 Markdown，不依赖第三方库。结构与镜像校验使用 Python 标准库。
+
+### `amputee-character-writing`（L1 物理事实核）
+
+只处理与肢体缺失相关的解剖、生理、受力、穿脱、器具和世界设定。
 
 1. **按实际条件判断**　身体结构允许、本人会操作、当下成功分别判断。接触、穿戴、持有、承重与控制可能同时发生，只有要求互斥时才构成冲突。
 2. **保留信息差**　人物能看到或感知的内容可能有限。省略中间步骤、猜测、误判、隐瞒或转述本身不构成物理矛盾。
 3. **尊重世界设定**　显式设定只改写声明范围，兼容硬规则、软规则、无代价能力和完全恢复。未改写处沿用物理基线。
 4. **保持创作自由**　文风、视角、人物关系、行动选择、尺度与结局依照委托。核查留在幕后，术语可按语境转译，正文无需讲解力学过程。
 
-## 仓库目录结构（32 个技能文件）
+### `amputee-prose-deai`（表达层去 AI 化与文风校准）
+
+只处理表达层自然度与文风对齐，不介入 L1 物理裁定，不预设单一文风。
+
+1. **硬事实绝对只读**　平面、留存部位、先天/后天属性、左右侧别、接触与受力、穿戴层次、器具停放、排除项、信息差与设定边界全部锁定，绝不为修辞或去重复而虚化或篡改。
+2. **先锚风格，再清惯性**　有前文或样文时抽取六维文风指纹并建免杀白名单，无前文时按题材与委托初始化基线；保留古风、武侠、抒情、口语吐槽、专业术语视角等合理风格。
+3. **区分润色与熔断**　遇纯物理审校、变体比较、只改物理错处、只改标点或时态、禁止扩写等强保真委托，或检出实质物理穿帮与冲突时，立即停手或交回 `amputee-character-writing` / 委托人处理。
+4. **表达层零越权**　润色与顺句不增删桥段、不改变行动结果或人物关系；非诊断委托直接交付正文，不输出评课、说明或修改理由。
+
+## 仓库目录结构（共 39 个技能文件）
 
 ```text
 .
@@ -32,114 +61,145 @@
 ├── AGENTS.md                                        # 仓库与工作区维护规范及验收流程
 ├── .gitattributes
 ├── .gitignore
-└── amputee-character-writing/                       # 技能主目录（共 32 个 Markdown 文件）
-    ├── SKILL.md                                     # 主入口（定位与零干预、事实基线、设定自洽、映射与幕后核查，150 行）
+├── amputee-character-writing/                       # 技能 1：L1 物理事实核（共 32 个 Markdown 文件）
+│   ├── SKILL.md                                     # 主入口（定位与零干预、事实基线、设定自洽、映射与幕后核查，150 行）
+│   └── references/
+│       ├── hip-disarticulation-single.md            # 单侧髋离断（髋关节离断）
+│       ├── hip-disarticulation-bilateral.md         # 双侧髋离断（髋关节离断）
+│       ├── transfemoral-single.md                   # 单侧大腿截肢（膝上截肢）
+│       ├── transfemoral-bilateral.md                # 双侧大腿截肢（膝上截肢）
+│       ├── transtibial-single.md                    # 单侧小腿截肢（膝下截肢，已登记可选）
+│       ├── transtibial-bilateral.md                 # 双侧小腿截肢（膝下截肢，已登记可选）
+│       ├── shoulder-disarticulation-single.md       # 单侧肩离断（肩关节离断）
+│       ├── shoulder-disarticulation-bilateral.md    # 双侧肩离断（肩关节离断）
+│       ├── transhumeral-single.md                   # 单侧上臂截肢（肘上截肢）
+│       ├── transhumeral-bilateral.md                # 双侧上臂截肢（肘上截肢）
+│       ├── transradial-single.md                    # 单侧前臂截肢（肘下截肢，已登记可选）
+│       ├── transradial-bilateral.md                 # 双侧前臂截肢（肘下截肢，已登记可选）
+│       ├── single-upper-single-lower.md             # 单上下肢截肢（一侧上肢加一侧下肢，同侧/异侧）
+│       ├── triple-limb.md                           # 三肢截肢（A 类单手 / B 类单腿）
+│       ├── quadruple-limb.md                        # 四肢截肢（含高低平面混合规则）
+│       ├── extended-planes.md                       # 表外延伸截肢平面代理与差异指南（8 类）
+│       ├── device-loss.md                           # 失去辅具时的结构替代矩阵
+│       ├── clothing.md                              # 服装几何拓扑与辅具耦合
+│       ├── daily-environments.md                    # 常见环境、日常操作、起居及多人协作
+│       ├── adult-writing.md                         # 情欲与亲密场景物理、生理与状态连续性
+│       ├── genre-adaptation.md                      # 多题材接口、多种族部位与设定自洽约束
+│       ├── combat.md                                # 战斗目标、轨迹、接触与逐类型力学
+│       └── devices/                                 # 9 类器具文件（各含 4 要素）
+│           ├── elbow-crutches.md                    # 肘拐（前臂拐）
+│           ├── axillary-crutches.md                 # 腋拐
+│           ├── upper-limb-prostheses.md             # 上肢假肢
+│           ├── lower-limb-prostheses.md             # 下肢假肢
+│           ├── manual-wheelchairs.md                # 手动轮椅
+│           ├── power-wheelchairs.md                 # 电动轮椅
+│           ├── canes-and-walkers.md                 # 手杖与助行器（各含一套 4 要素）
+│           ├── transfer-boards.md                   # 转移板
+│           └── residual-limb-socks-and-liners.md    # 残肢袜套、内衬与接受腔界面耗材
+└── amputee-prose-deai/                              # 技能 2：表达层去 AI 化与文风校准（共 7 个 Markdown 文件）
+    ├── SKILL.md                                     # 主入口（职责边界、裁决优先级、工作模式、映射与幕后复核，80 行）
     └── references/
-        ├── hip-disarticulation-single.md            # 单侧髋离断（髋关节离断）
-        ├── hip-disarticulation-bilateral.md         # 双侧髋离断（髋关节离断）
-        ├── transfemoral-single.md                   # 单侧大腿截肢（膝上截肢）
-        ├── transfemoral-bilateral.md                # 双侧大腿截肢（膝上截肢）
-        ├── transtibial-single.md                    # 单侧小腿截肢（膝下截肢，已登记可选）
-        ├── transtibial-bilateral.md                 # 双侧小腿截肢（膝下截肢，已登记可选）
-        ├── shoulder-disarticulation-single.md       # 单侧肩离断（肩关节离断）
-        ├── shoulder-disarticulation-bilateral.md    # 双侧肩离断（肩关节离断）
-        ├── transhumeral-single.md                   # 单侧上臂截肢（肘上截肢）
-        ├── transhumeral-bilateral.md                # 双侧上臂截肢（肘上截肢）
-        ├── transradial-single.md                    # 单侧前臂截肢（肘下截肢，已登记可选）
-        ├── transradial-bilateral.md                 # 双侧前臂截肢（肘下截肢，已登记可选）
-        ├── single-upper-single-lower.md             # 单上下肢截肢（一侧上肢加一侧下肢，同侧/异侧）
-        ├── triple-limb.md                           # 三肢截肢（A 类单手 / B 类单腿）
-        ├── quadruple-limb.md                        # 四肢截肢（含高低平面混合规则）
-        ├── extended-planes.md                       # 表外延伸截肢平面代理与差异指南（8 类）
-        ├── device-loss.md                           # 失去辅具时的结构替代矩阵
-        ├── clothing.md                              # 服装几何拓扑与辅具耦合
-        ├── daily-environments.md                    # 常见环境、日常操作、起居及多人协作
-        ├── adult-writing.md                         # 情欲与亲密场景物理、生理与状态连续性
-        ├── genre-adaptation.md                      # 多题材接口、多种族部位与设定自洽约束
-        ├── combat.md                                # 战斗目标、轨迹、接触与逐类型力学
-        └── devices/                                 # 9 类器具文件（各含 4 要素）
-            ├── elbow-crutches.md                    # 肘拐（前臂拐）
-            ├── axillary-crutches.md                 # 腋拐
-            ├── upper-limb-prostheses.md             # 上肢假肢
-            ├── lower-limb-prostheses.md             # 下肢假肢
-            ├── manual-wheelchairs.md                # 手动轮椅
-            ├── power-wheelchairs.md                 # 电动轮椅
-            ├── canes-and-walkers.md                 # 手杖与助行器（各含一套 4 要素）
-            ├── transfer-boards.md                   # 转移板
-            └── residual-limb-socks-and-liners.md    # 残肢袜套、内衬与接受腔界面耗材
+        ├── amputee-ai-artifacts.md                  # 截肢小说 6 类专属 AI 病灶与转译指南
+        ├── structural-and-lexical-deai.md           # 通用结构、词法去 AI 化与防矫枉过正
+        ├── dialogue-and-pov.md                      # 对话、视角与叙述腔调校准
+        ├── style-extraction.md                      # 六维文风指纹提取与前文对齐协议
+        ├── genre-style-boundaries.md                # 六大常见题材分界与特殊视角/人设豁免
+        └── fact-lock-protocol.md                    # 事实锁解析、显性/幕后分层与物理初稿协同润色协议
 ```
 
-- **15 个类型文件**统一采用 4 栏结构：`解剖与形态事实`、`功能、力学与控制边界`、`常见物理穿帮`（仅做证伪）、`组合叠加规则`。当前共 **319 条**事实条目（单文件 19–26 条）与 **172 组**证伪条目（单文件 10–14 组）。
-- **9 个器具文件**统一采用 4 要素结构：`结构与机械原理`、`类型适配条件`、`穿脱、上下与状态切换`、`能力边界与物理失效因果`（`canes-and-walkers.md` 含手杖与助行器两套）。
+- **`amputee-character-writing`**：**15 个类型文件**统一采用 4 栏结构（共 **319 条**事实条目、**172 组**证伪条目）；**9 个器具文件**统一采用 4 要素结构（`canes-and-walkers.md` 含手杖与助行器两套）。
+- **`amputee-prose-deai`**：**6 份引用文件**按各自分工统一采用 4 栏结构（`识别机理 / 改写原则 / 反误杀边界 / 事实保真或防矫枉过正` 等固定分栏），与 `amputee-character-writing` 的物理基线保持零冲突。
 
 ---
 
 ## 快速安装与部署
 
-### 1. 获取指定版本
+### 1. 一次拉取全部两个技能
 
 ```bash
-git clone --branch amputee-character-writing-v4.3.0 --single-branch https://github.com/suhuicongzhi123/skills---.git
+git clone --branch main --single-branch https://github.com/suhuicongzhi123/skills---.git
 cd skills---
 ```
 
-需要跟踪主线时，将上面的标签换成 `main`。
+拉取后仓库根目录直接包含 `amputee-character-writing/` 与 `amputee-prose-deai/` 两套完整技能。如仅需历史上只包含物理技能的早期单技能版本，可改用标签 `amputee-character-writing-v4.3.0`。
 
-### 2. 选择一个安装位置
+### 2. 一键部署全部两个技能
 
-将仓库内的 `amputee-character-writing/` 目录复制到下列位置之一。若已有本地修改，先比较差异，避免覆盖。
+将仓库内的 `amputee-character-writing/` 与 `amputee-prose-deai/` 目录复制到下列位置之一。若已有本地修改，先比较差异，避免覆盖。
 
 | 范围 | 部署后的入口 |
 |---|---|
-| 当前用户 | `~/.agents/skills/amputee-character-writing/SKILL.md` |
-| 单个项目 | `<项目根目录>/.agents/skills/amputee-character-writing/SKILL.md` |
+| 当前用户 | `~/.agents/skills/amputee-character-writing/SKILL.md` 与 `~/.agents/skills/amputee-prose-deai/SKILL.md` |
+| 单个项目 | `<项目根目录>/.agents/skills/amputee-character-writing/SKILL.md` 与 `<项目根目录>/.agents/skills/amputee-prose-deai/SKILL.md` |
 
-在仓库根目录执行下列命令，可将入口和引用文件安装到当前用户目录。同名文件会被覆盖。若从早期版本升级，核对下方校验结果后再处理遗留文件。
+在仓库根目录执行下列命令，可将两套技能的入口和全部引用文件同时安装到当前用户目录（只需单套时从 `$skills` / `for skill` 中移除另一项即可）。同名文件会被覆盖。若从早期版本升级，核对下方校验结果后再处理遗留文件。
 
 **Windows PowerShell**
 
 ```powershell
-$target = Join-Path $env:USERPROFILE ".agents/skills/amputee-character-writing"
-foreach ($part in @(".", "references", "references/devices")) {
-    $source = Join-Path "./amputee-character-writing" $part
-    $dest = Join-Path $target $part
-    New-Item -ItemType Directory -Force -Path $dest | Out-Null
-    Get-ChildItem -LiteralPath $source -File -Filter "*.md" | Copy-Item -Destination $dest -Force
+$skills = @{
+    "amputee-character-writing" = @(".", "references", "references/devices")
+    "amputee-prose-deai"        = @(".", "references")
+}
+foreach ($name in $skills.Keys) {
+    $target = Join-Path $env:USERPROFILE ".agents/skills/$name"
+    foreach ($part in $skills[$name]) {
+        $source = Join-Path "./$name" $part
+        $dest = Join-Path $target $part
+        New-Item -ItemType Directory -Force -Path $dest | Out-Null
+        Get-ChildItem -LiteralPath $source -File -Filter "*.md" | Copy-Item -Destination $dest -Force
+    }
 }
 ```
 
 **macOS / Linux**
 
 ```bash
-target="$HOME/.agents/skills/amputee-character-writing"
-mkdir -p "$target/references/devices"
-cp amputee-character-writing/SKILL.md "$target/"
-cp amputee-character-writing/references/*.md "$target/references/"
-cp amputee-character-writing/references/devices/*.md "$target/references/devices/"
+for name in amputee-character-writing amputee-prose-deai; do
+    target="$HOME/.agents/skills/$name"
+    mkdir -p "$target/references"
+    cp "$name/SKILL.md" "$target/"
+    cp "$name/references/"*.md "$target/references/"
+done
+mkdir -p "$HOME/.agents/skills/amputee-character-writing/references/devices"
+cp amputee-character-writing/references/devices/*.md "$HOME/.agents/skills/amputee-character-writing/references/devices/"
 ```
 
 ### 3. 使用与按需加载
 
-从 [SKILL.md](./amputee-character-writing/SKILL.md) 开始，按人物与动作选取相关段落。复合缺失先读复合类型，再按各侧实际平面取基础文件。表外平面按实际结构覆写。
+**物理核查（[`amputee-character-writing/SKILL.md`](./amputee-character-writing/SKILL.md)）**：按人物与动作选取相关段落。复合缺失先读复合类型，再按各侧实际平面取基础文件。表外平面按实际结构覆写。
 
 - [日常环境](./amputee-character-writing/references/daily-environments.md) 第 6 节处理取放、清洁、触屏和饮食，第 7 节处理门、家具、转移与卧位。
 - [服装](./amputee-character-writing/references/clothing.md) 处理穿脱、衣物受力、拉链和衣袋。[战斗](./amputee-character-writing/references/combat.md) 处理目标、轨迹、接触和攻防中的部位占用。
 - 仅作背景的器具只延续位置。临时换手或卸力不自动触发失具，计划性脱具且无替代需求时跳过失具文件。
 - 初稿只取相关正向事实，复核已有文字时再查适用的反例。引用文件中提到的物件不会触发连锁加载。
 
+**去 AI 化与文风校准（[`amputee-prose-deai/SKILL.md`](./amputee-prose-deai/SKILL.md)）**：按任务特征只加载对应引用文件，不为排除无关情况全量通读。
+
+- 涉及身体/器具描写、代偿动作或配角反应查 [amputee-ai-artifacts.md](./amputee-prose-deai/references/amputee-ai-artifacts.md)；处理结构均质、段尾升华、重复与防矫枉过正查 [structural-and-lexical-deai.md](./amputee-prose-deai/references/structural-and-lexical-deai.md)。
+- 含大段对话、有限视角或心理描写查 [dialogue-and-pov.md](./amputee-prose-deai/references/dialogue-and-pov.md)；续写与样文对齐查 [style-extraction.md](./amputee-prose-deai/references/style-extraction.md)；非中性题材与特殊人设反误杀查 [genre-style-boundaries.md](./amputee-prose-deai/references/genre-style-boundaries.md)；接收物理初稿、带事实锁润色或局部单句顺句查 [fact-lock-protocol.md](./amputee-prose-deai/references/fact-lock-protocol.md)。
+- **推荐双技能协作流程**：① 物理基线初稿 / 约束核定（`amputee-character-writing`） → ② 带事实锁润色与防底本回渗转译（`amputee-prose-deai`） → ③ 如终审有局部回修，仅对回修的 1–2 句做局部单句顺句。纯物理审校、变体比较、只改标点或时态、禁止扩写等强保真任务跳过表达润色。
+
 ## 分支策略与版本记录
 
 ### 分支说明
 
-| 分支 | 定位 | 当前对齐版本 |
+| 分支 | 定位 | 当前对齐内容 |
 |---|---|---|
-| `main` | 稳定主线发布分支 | `amputee-character-writing-v4.3.0` |
-| `preview` | 预发布验证分支 | `amputee-character-writing-v4.3.0` |
-| `develop` | 日常开发与集成主线 | `amputee-character-writing-v4.3.0` |
+| `main` | 稳定主线发布分支 | `amputee-character-writing`（v4.3.0） + `amputee-prose-deai`（2026-12-23 双技能联动优化版） |
+| `preview` | 预发布验证分支 | `amputee-character-writing`（v4.3.0） + `amputee-prose-deai`（2026-12-23 双技能联动优化版） |
+| `develop` | 日常开发与集成主线 | `amputee-character-writing`（v4.3.0） + `amputee-prose-deai`（2026-12-23 双技能联动优化版） |
+
+### 版本演进（`amputee-prose-deai`）
+
+- **2026-12-23 双技能联动优化版**（首次合入发布仓库 · 7 文件版）
+  - 入口 80 行映射 6 份引用（清单 SHA-256 `e953293a817cfca250da39f1f73a49c3d521f399610bf58a9d3c9e9cb79d6bb7`）。
+  - 补齐事实锁“本段显性锚点 vs 幕后约束”分层、局部单句顺句消化医学档案前缀两分规则、模糊日常略写防歧义转译与实质穿帮熔断边界、双技能并载与承接物理初稿防底本词库回渗、新角色首秀必要清晰度锚点反误杀（含遮挡禁透视边界）及按需加载表收窄。
+  - 历史记录：首次建立时（7 文件，入口 80 行）清单 SHA-256 为 `ce6fd1d8699765ad2253bbf622275214ae808adcbd3cf6e954f8bd57c96f1434`。
 
 ### 版本演进（`amputee-character-writing`）
 
-- **[`amputee-character-writing-v4.3.0`](#v430-更新说明)**（委托排除范围与幕后隔离强化、泛称拐杖与单腿跳统一、随动铰链/骨整合/离合抱闸等物理细化）
+- **[`amputee-character-writing-v4.3.0`](#amputee-character-writing-v430-更新说明)**（委托排除范围与幕后隔离强化、泛称拐杖与单腿跳统一、随动铰链/骨整合/离合抱闸等物理细化）
   - 保留 32 份技能文件及原有安装路径，更新 24 份文件（+63 / -54 行）。入口为 150 行。15 份类型文件共 319 条事实、172 组证伪。
   - [查看与 v4.2.0 的完整差异](https://github.com/suhuicongzhi123/skills---/compare/amputee-character-writing-v4.2.0...amputee-character-writing-v4.3.0)
 
@@ -182,9 +242,9 @@ cp amputee-character-writing/references/devices/*.md "$target/references/devices
 完整维护规则与跨文件一致性检查详见 [AGENTS.md](./AGENTS.md)。在仓库根目录可直接执行：
 
 ```bash
-# 1. 基础结构、编码（UTF-8 无 BOM / LF）与文件数量校验（32 个 Markdown、无 examples/、SKILL.md <= 200 行、9 个器具文件）
-python -c "from pathlib import Path; r=Path('amputee-character-writing'); f=list(r.rglob('*.md')); assert len(f)==32, len(f); assert not (r/'examples').exists(); assert len((r/'SKILL.md').read_text(encoding='utf-8').splitlines())<=200; assert len(list((r/'references/devices').glob('*.md')))==9; assert all(not p.read_bytes().startswith(b'\xef\xbb\xbf') and b'\r\n' not in p.read_bytes() for p in f); print('BASIC_STRUCTURE_OK',len(f))"
+# 1. 基础结构、编码（UTF-8 无 BOM / LF）与文件数量校验（两套技能共 39 个 Markdown）
+python -c "from pathlib import Path; specs=[('amputee-character-writing',32,9),('amputee-prose-deai',7,None)]; [((f:=list(Path(n).rglob('*.md'))), (_ for _ in ()).throw(AssertionError((n,len(f)))) if len(f)!=cnt else None, (_ for _ in ()).throw(AssertionError('examples')) if (Path(n)/'examples').exists() else None, (_ for _ in ()).throw(AssertionError('entry>200')) if len((Path(n)/'SKILL.md').read_text(encoding='utf-8').splitlines())>200 else None, (_ for _ in ()).throw(AssertionError('devices')) if dev is not None and len(list((Path(n)/'references/devices').glob('*.md')))!=dev else None, (_ for _ in ()).throw(AssertionError('encoding')) if any(p.read_bytes().startswith(b'\xef\xbb\xbf') or b'\r\n' in p.read_bytes() for p in f) else None) for n,cnt,dev in specs]; print('BASIC_STRUCTURE_OK', 39)"
 
-# 2. 与用户级部署副本的 SHA-256 哈希一致性校验
-python -c "from pathlib import Path; import hashlib; a=Path('amputee-character-writing'); b=Path.home()/'.agents/skills/amputee-character-writing'; h=lambda r:{p.relative_to(r).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in r.rglob('*.md')}; x=h(a); y=h(b); assert x==y, {'only_repo':sorted(set(x)-set(y)),'only_user':sorted(set(y)-set(x)),'different':sorted(k for k in set(x)&set(y) if x[k]!=y[k])}; assert not (b/'examples').exists(); print('MIRROR_MATCH',len(x))"
+# 2. 与用户级部署副本的逐文件 SHA-256 及清单摘要一致性校验
+python -c "from pathlib import Path; import hashlib; h=lambda r:{p.relative_to(r).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(r.rglob('*.md'), key=lambda q:q.relative_to(r).as_posix())}; m=lambda d:hashlib.sha256(('\n'.join(f'{d[k]}  {k}' for k in sorted(d))+'\n').encode('utf-8')).hexdigest(); [((x:=h(Path(n))),(y:=h(Path.home()/'.agents/skills'/n)), (_ for _ in ()).throw(AssertionError((n,sorted(set(x)-set(y)),sorted(set(y)-set(x)),sorted(k for k in set(x)&set(y) if x[k]!=y[k])))) if x!=y else None, print('MIRROR_MATCH',n,len(x),m(x))) for n in ('amputee-character-writing','amputee-prose-deai')]"
 ```
