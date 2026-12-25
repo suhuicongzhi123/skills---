@@ -2,17 +2,42 @@
 
 本仓库收录并同步发布三套可独立使用、亦可分层协同的中文虚构创作技能（不含视觉提示词技能）：
 
-- **[`amputee-character-writing`](./amputee-character-writing/SKILL.md)**（32 个文件，v4.5.0）：**L1 物理事实核**，核对含截肢或先天肢体缺如角色的身体、动作、辅具、穿戴和世界设定的物理一致性，并在全新创作未明示取向时做简短中性取向分流，支持创作、续写、改写与审校。
-- **[`amputee-prose-deai`](./amputee-prose-deai/SKILL.md)**（7 个文件，v1.1.0）：**表达层去 AI 化与文风校准**，消除通用及截肢题材特有的 AI 写作惯性，支持直写/续写、带事实锁润色、局部单句顺句与纯诊断，并兼容慕残视角的正当细节聚焦反误杀。
-- **[`amputee-devotee-writing`](./amputee-devotee-writing/SKILL.md)**（7 个文件，v1.0.0）：**慕残取向专精创作指导**，仅用于明确含慕残者性取向、残肢审美吸引或相关合意亲密与暗黑关系张力的成年人虚构文学创作，提供人物心理光谱、截肢方主体性、物理真实感官聚焦、多题材语域转译与专属 AI 病灶纠偏。
+- **[`amputee-character-writing`](./amputee-character-writing/SKILL.md)**（32 个文件，v4.6.0）：**L1 物理事实核**，核对含截肢或先天肢体缺如角色的身体、动作、辅具、穿戴和世界设定的物理一致性，并在全新创作未明示取向时做简短中性取向分流，支持创作、续写、改写与审校。
+- **[`amputee-prose-deai`](./amputee-prose-deai/SKILL.md)**（7 个文件，v1.2.0）：**表达层去 AI 化与文风校准**，消除通用及截肢题材特有的 AI 写作惯性，支持直写/续写、带事实锁润色、局部单句顺句与纯诊断，并兼容慕残视角的正当细节聚焦反误杀。
+- **[`amputee-devotee-writing`](./amputee-devotee-writing/SKILL.md)**（7 个文件，v1.1.0）：**慕残取向专精创作指导**，仅用于明确含慕残者性取向、残肢审美吸引或相关合意亲密与暗黑关系张力的成年人虚构文学创作，提供人物心理光谱、截肢方主体性、物理真实感官聚焦、多题材语域转译与专属 AI 病灶纠偏。
 
 拉取本仓库主线分支即可**一次性获取全部三套技能**（共 **46 个 Markdown 文件**）。现实题材和非现实设定均可使用。
 
 **当前同步** [主线 `main`](https://github.com/suhuicongzhi123/skills---/tree/main) · [物理技能入口](./amputee-character-writing/SKILL.md) · [去 AI 化技能入口](./amputee-prose-deai/SKILL.md) · [慕残创作入口](./amputee-devotee-writing/SKILL.md) · [安装与部署](#快速安装与部署) · [版本记录](#分支策略与版本记录)
 
-## 最新更新说明
+## 最新更新说明（2026-12-25）
 
-本次同步将 **`amputee-character-writing`** 升级至 **v4.5.0**（32 个 Markdown 文件，清单 SHA-256 `a005e2dfb733c3a478d332d5626907f07dcb68ef9305f802ca3f40465f8e5fd9`），其余两套技能保持当前版本不变：**`amputee-prose-deai` v1.1.0**（7 个文件，清单 SHA-256 `b9c3d7edd396d1d71b6fb0c9ad02a440904868043baa3dc55cbc48b1f93eb3e8`）与 **`amputee-devotee-writing` v1.0.0**（7 个文件，清单 SHA-256 `86c785630d6a585412b3b37fbc9cad3509032a4dcef9131595d49451fb029e1f`）。用户拉取 `main` / `preview` / `develop` 任一分支均可直接获得全部三套技能（共 46 个文件）。
+本次从 Kimi 工作区同步三套写作技能，共 46 个 Markdown 文件，其中 37 个文件有更新。不包含视觉提示词技能。三套目录及安装路径保持不变。
+
+| 技能 | 当前版本 | 文件数 | 入口行数 | 清单 SHA-256 |
+|---|---|---:|---:|---|
+| amputee-character-writing | v4.6.0 | 32 | 151 | `0c8ce0f4aacaf71d690480b6b25a3483fc14e50f92ae05a34948b4cf816f3f69` |
+| amputee-prose-deai | v1.2.0 | 7 | 81 | `96c07e39ca0ac228acfefac32c6722d1847aa9c5803e3c1a54796c6420d93482` |
+| amputee-devotee-writing | v1.1.0 | 7 | 64 | `22236af0cfea8a44f20532dd0a1bcae27c3561d885a8d84a95b621150af3da06` |
+
+### 角色创作 v4.6.0（23 文件更新）
+- 强化全新创作取向确认、同故事续写豁免、行动选择中立与幕后核查；不把单腿移动默认等同于原地防守。
+- 细化战斗逐场逐击的目标、信息差、接触、位移和支点转换核对，同时覆盖主动进退、追逐、闪避及不同器具的实际传力。
+- 校准非性更衣与亲密场景的加载分界、异平面组合、先天缺如措辞与器具事实；开放改稿先修正物理错处，强保真或核心事件冲突则停手确认。
+
+### 去 AI 化 v1.2.0（7 文件更新）
+- 对齐全新创作取向确认、同故事与异作品样文的区分、按需加载与幕后交付。
+- 明确开放改稿与 L1 联动同轮纠错，以及严格事实锁、限定机械改写和实质冲突停手边界；保留禁止扩写的精简润色。
+- 细化文风指纹、事实锁、诊断、对话与表达零越权规则，强化合规边界。
+
+### 慕残取向创作 v1.1.0（7 文件更新）
+- 对齐独立技能触发、开放改稿协同与事实锁冲突边界，保持成年人虚构创作限定。
+- 细化不同人物的关系反应、时代语域、感官与器具构型、穿脱连续性及防模板腔；强化主体性、合意和安全边界。
+
+本次源目录结构检查通过：角色创作 32 文件、319 条事实 / 172 组证伪、114 题清单；去 AI 化 7 文件、48 题清单；慕残创作 7 文件、28 题清单。清单校验不等同于逐题模型实测。
+
+<details>
+<summary>上次角色创作 v4.5.0 更新说明</summary>
 
 ### `amputee-character-writing` v4.5.0 更新说明
 
@@ -22,6 +47,8 @@
   - 修正常规肌电假肢表面电极与电池外侧衣袖耦合的硬件位置与因果错位（明确常规表面电极嵌于刚性接受腔内壁），补齐闭合对侧腋环跨肩背带穿在贴身层外、外套内的脱卸拓扑约束；修正单侧肩离断“外套仅纳肩胸件”的以偏概全，以及双侧上臂截肢对向夹持布料的胸廓间距/残肢长度几何前提并补入单侧残肢与胸壁夹持。
   - 区分外露机械膝/膝锁间隙与腔内悬吊锁销/腔外解锁按钮，补入衣物边缘卷入负压密封区致漏气与隔断电极（同步修订 `references/devices/residual-limb-socks-and-liners.md`）；修正拐杖袖口与腋下垫位置错配并补齐厚衣袖对肘拐前臂套容纳与脱出的影响（同步修订 `references/devices/elbow-crutches.md`、`references/devices/axillary-crutches.md`）；补充轮椅宽松衣摆卷入/误触摇杆、无后跟拖鞋易滑脱与无分趾脚壳不适配夹趾人字拖，统一“完整不透明衣物/直接触碰或直接揩拭内部皮肤”口径。
 - **跨文件“单独出现/异平面双侧缺失”口径统一与盲审闭环**：全面补齐 `references/clothing.md`、`references/adult-writing.md`、`references/combat.md`、`references/device-loss.md` 中单/双侧条目的“单独出现时”限定及异平面双侧缺失（如一侧髋离断或膝上加另一侧膝下）逐侧合并规则；同步修正 `references/extended-planes.md`（力臂与腔壁作用力口径）、`references/quadruple-limb.md` 与 `references/triple-limb.md` 三处措辞精度。共更新 12 份引用文件，文件总数（32 份）、`SKILL.md`（151 行）、15 份类型文件（319 条事实、172 组证伪）与 9 份器具文件均保持完整不变。
+
+</details>
 
 ## 核心定位与原则
 
@@ -42,7 +69,7 @@
 
 1. **硬事实绝对只读**　平面、留存部位、先天/后天属性、左右侧别、接触与受力、穿戴层次、器具停放、排除项、信息差与设定边界全部锁定，绝不为修辞或去重复而虚化或篡改。
 2. **先锚风格，再清惯性**　有前文或样文时抽取六维文风指纹并建免杀白名单，无前文时按题材与委托初始化基线；保留古风、武侠、抒情、口语吐槽、专业术语视角与委托明示的慕残视角聚焦。
-3. **区分润色与熔断**　遇纯物理审校、变体比较、只改物理错处、只改标点或时态、禁止扩写等强保真委托，或检出实质物理穿帮与冲突时，立即停手或交回 `amputee-character-writing` / 委托人处理。
+3. **区分润色与熔断**　遇纯物理审校、变体比较、仅改物理错处或严格机械保真委托时不执行表达润色；开放改稿可联动物理核同轮修正，实质前提冲突时停手交回 `amputee-character-writing` / 委托人处理。
 4. **表达层零越权**　润色与顺句不增删桥段、不改变行动结果或人物关系；非诊断委托直接交付正文，不输出评课、说明或修改理由。
 
 ### `amputee-devotee-writing`（慕残取向专精创作指导）
@@ -98,7 +125,7 @@
 │           ├── transfer-boards.md                       # 转移板
 │           └── residual-limb-socks-and-liners.md        # 残肢袜套、内衬与接受腔界面耗材
 ├── amputee-prose-deai/                                  # 技能 2：表达层去 AI 化与文风校准（共 7 个 Markdown 文件）
-│   ├── SKILL.md                                         # 主入口（职责边界、裁决优先级、工作模式、映射与幕后复核，80 行）
+│   ├── SKILL.md                                         # 主入口（职责边界、裁决优先级、工作模式、映射与幕后复核，81 行）
 │   └── references/
 │       ├── amputee-ai-artifacts.md                      # 截肢小说 6 类专属 AI 病灶与转译指南（含慕残反误杀兼容）
 │       ├── structural-and-lexical-deai.md               # 通用结构、词法去 AI 化与防矫枉过正
@@ -201,17 +228,25 @@ cp amputee-character-writing/references/devices/*.md "$HOME/.agents/skills/amput
 
 | 分支 | 定位 | 当前对齐内容 |
 |---|---|---|
-| `main` | 稳定主线发布分支 | `amputee-character-writing`（v4.5.0） + `amputee-prose-deai`（v1.1.0） + `amputee-devotee-writing`（v1.0.0） |
-| `preview` | 预发布验证分支 | `amputee-character-writing`（v4.5.0） + `amputee-prose-deai`（v1.1.0） + `amputee-devotee-writing`（v1.0.0） |
-| `develop` | 日常开发与集成主线 | `amputee-character-writing`（v4.5.0） + `amputee-prose-deai`（v1.1.0） + `amputee-devotee-writing`（v1.0.0） |
+| `main` | 稳定主线发布分支 | `amputee-character-writing`（v4.6.0） + `amputee-prose-deai`（v1.2.0） + `amputee-devotee-writing`（v1.1.0） |
+| `preview` | 预发布验证分支 | `amputee-character-writing`（v4.6.0） + `amputee-prose-deai`（v1.2.0） + `amputee-devotee-writing`（v1.1.0） |
+| `develop` | 日常开发与集成主线 | `amputee-character-writing`（v4.6.0） + `amputee-prose-deai`（v1.2.0） + `amputee-devotee-writing`（v1.1.0） |
 
 ### 版本演进（`amputee-devotee-writing`）
+
+- **`amputee-devotee-writing-v1.1.0`**（2026-12-25 · 7 文件版，更新 7 份）
+  - 入口 64 行，清单 SHA-256 `22236af0cfea8a44f20532dd0a1bcae27c3561d885a8d84a95b621150af3da06`。详见最新更新说明。
+  - [查看与 v1.0.0 的完整差异](https://github.com/suhuicongzhi123/skills---/compare/amputee-devotee-writing-v1.0.0...amputee-devotee-writing-v1.1.0)
 
 - **`amputee-devotee-writing-v1.0.0`**（首次正式发布 · 7 文件版）
   - 入口 64 行映射 6 份引用（清单 SHA-256 `86c785630d6a585412b3b37fbc9cad3509032a4dcef9131595d49451fb029e1f`）。
   - 完整覆盖慕残心理光谱、截肢方主体性、物理真实感官落点、暗黑张力与合规红线、多题材语域与先天缺如称谓、6 类专属 AI 病灶纠偏，完成两轮高阶模型盲审清零与 `flash` 25 题 A/C 隔离对照及三技能并载端到端实测。
 
 ### 版本演进（`amputee-prose-deai`）
+
+- **`amputee-prose-deai-v1.2.0`**（2026-12-25 · 7 文件版，更新 7 份）
+  - 入口 81 行，清单 SHA-256 `96c07e39ca0ac228acfefac32c6722d1847aa9c5803e3c1a54796c6420d93482`。详见最新更新说明。
+  - [查看与 v1.1.0 的完整差异](https://github.com/suhuicongzhi123/skills---/compare/amputee-prose-deai-v1.1.0...amputee-prose-deai-v1.2.0)
 
 - **`amputee-prose-deai-v1.1.0`**（慕残取向反误杀与协同兼容版 · 7 文件版）
   - 入口 80 行映射 6 份引用（清单 SHA-256 `b9c3d7edd396d1d71b6fb0c9ad02a440904868043baa3dc55cbc48b1f93eb3e8`）。
@@ -222,6 +257,10 @@ cp amputee-character-writing/references/devices/*.md "$HOME/.agents/skills/amput
   - 历史记录：首次建立时（7 文件，入口 80 行）清单 SHA-256 为 `ce6fd1d8699765ad2253bbf622275214ae808adcbd3cf6e954f8bd57c96f1434`。
 
 ### 版本演进（`amputee-character-writing`）
+
+- **`amputee-character-writing-v4.6.0`**（2026-12-25 · 32 文件版，更新 23 份）
+  - 入口 151 行，清单 SHA-256 `0c8ce0f4aacaf71d690480b6b25a3483fc14e50f92ae05a34948b4cf816f3f69`。详见最新更新说明。
+  - [查看与 v4.5.0 的完整差异](https://github.com/suhuicongzhi123/skills---/compare/amputee-character-writing-v4.5.0...amputee-character-writing-v4.6.0)
 
 - **[`amputee-character-writing-v4.5.0`](#amputee-character-writing-v450-更新说明)**（服装几何拓扑与无分裆裙装物理校准、肌电电极与跨肩背带及辅具衣物耦合修正、全库异平面双侧与“单独出现”限定统一）
   - 保留 32 份技能文件及原有安装路径，更新 12 份引用文件（`SKILL.md` 维持 151 行，清单 SHA-256 `a005e2dfb733c3a478d332d5626907f07dcb68ef9305f802ca3f40465f8e5fd9`）。15 份类型文件共 319 条事实、172 组证伪。完成全库 32 文件独立盲审复查清零与 `flash` 三组隔离 105 标准题 + 6 道服装专项题实测。
