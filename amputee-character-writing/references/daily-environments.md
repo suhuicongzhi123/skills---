@@ -1,6 +1,6 @@
 # 常见环境、阶段差异与多人交互物理事实
 
-按当前动作选取相关段落。日常操作见第 6 节，门、家具与起居见第 7 节。无情欲与亲密张力的非性语境更衣或裸露属于本文件范围，涉及穿脱几何时联动 `references/clothing.md`。情欲、性爱、亲密性张力（含慕残私密空间脱具显露）或成人向裸露须叠加加载 `references/adult-writing.md`。表外截肢平面另见 `references/extended-planes.md`。
+按当前动作选取相关段落。日常操作见第 6 节，门、家具与起居见第 7 节。无情欲与亲密性张力的非性语境更衣或裸露属于本文件范围，涉及穿脱几何时联动 `references/clothing.md`。情欲、性爱、亲密性张力、实质亲密接触或成人向裸露须叠加加载 `references/adult-writing.md`。表外截肢平面另见 `references/extended-planes.md`。
 
 ## 1. 成因与愈合阶段生理差异
 
